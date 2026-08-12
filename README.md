@@ -1,66 +1,137 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# CodeX — Cyberpunk Team Collaboration Platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A neon, cyberpunk-themed collaboration hub for crews: authenticate as an operative,
+join a team, pitch and vote on ideas, run missions on a kanban board, share files,
+and blow off steam in the game center — all wrapped in one cohesive design system.
 
-## About Laravel
+Built with **Laravel 10 · PHP 8.2 · MySQL · Blade · Tailwind + Vite**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Module | What it does |
+|--------|--------------|
+| **Neural Auth** | Register/login with a **hashed passkey**; middleware-gated operative routes |
+| **Team Assign** | Pick a role (leader / hacker / strategist / enforcer / scout / fixer), create or join a crew |
+| **Dashboard** | Operative HUD — access level, squad stats (count-up), quick launch, activity feed |
+| **Idea Forge** | Submit ideas, live vote, end / reopen voting, auto-pick the winner |
+| **Ops Board** | Mission **kanban** with **drag-and-drop** status, threat levels, live deadline countdowns |
+| **Data Vault** | Upload files (drag-drop), previews, versions, live comments |
+| **Team** | Crew roster with online-presence dots + a team activity feed |
+| **Game Center** | Memory / Skribbl / Codenames with a persistent leaderboard |
 
-## Learning Laravel
+**Extras:** ⌘K / Ctrl-K command palette, Web-Audio UI sound FX (with mute), animated
+aurora background, toast notifications, mobile-responsive layouts.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Requirements
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP **8.1+** (tested on 8.2) with the usual Laravel extensions
+- Composer 2
+- Node **18+** and npm
+- MySQL (or MariaDB) — e.g. via **XAMPP**
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Setup
 
-### Premium Partners
+```bash
+# 1. Install dependencies
+composer install
+npm install
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+# 2. Environment
+cp .env.example .env
+php artisan key:generate
+```
 
-## Contributing
+Edit `.env` and set your database + asset path:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```ini
+DB_DATABASE=codex
+DB_USERNAME=root
+DB_PASSWORD=
 
-## Code of Conduct
+# This app is served from the PROJECT ROOT (front controller in ./index.php),
+# while compiled assets live in ./public. ASSET_URL points asset()/@vite at the
+# public dir so CSS/JS/fonts resolve. On XAMPP under htdocs/CodeX use:
+ASSET_URL=/CodeX/public
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+# 3. Create the database (name must match DB_DATABASE), then:
+php artisan migrate --seed      # runs migrations + seeds the demo world
 
-## Security Vulnerabilities
+# 4. Build the front-end assets
+npm run build                   # or: npm run dev  (live reload while editing)
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+> **Important:** the CSS/JS is compiled by Vite into `public/build/` (gitignored).
+> After a fresh clone — or any edit to `resources/css/app.css` / `resources/js/*` —
+> run `npm run build` (or `npm run dev`) or the styling won't appear.
+
+---
+
+## Running it
+
+**With XAMPP:** start Apache + MySQL and open
+<http://localhost/CodeX/> (adjust the path to your folder name).
+
+**Or with the built-in server:**
+
+```bash
+php artisan serve
+```
+
+…then open the printed URL (set `ASSET_URL=/public` in `.env` for this mode).
+
+---
+
+## Using it
+
+`php artisan migrate --seed` creates a demo crew you can log in with immediately:
+
+| Handle | Passkey | Role |
+|--------|---------|------|
+| `v` | `password` | Leader of *Neon Runners* |
+| `trinity` | `password` | Hacker |
+| `morpheus` | `password` | Strategist |
+| `dozer` | `password` | Enforcer |
+
+1. Open the app and **log in** as `v` / `password` (or **register** a new operative).
+2. New operatives pick a **role** on the Team Assign screen (leaders create a crew; others join one).
+3. Use the top nav — or hit **⌘K / Ctrl-K** — to jump between modules.
+4. Toggle UI sound with the **🔊** button in the nav.
+
+The seeder fills every module with sample data (ideas with votes, missions across the
+board, files, a leaderboard, and an activity feed) so nothing looks empty. Re-run
+`php artisan db:seed --class=DemoSeeder` any time to reset the demo world.
+
+---
+
+## Testing
+
+```bash
+php artisan test
+```
+
+Feature tests run against an **in-memory SQLite** database (configured in
+`phpunit.xml`), so they never touch your real `codex` data.
+
+---
+
+## Project layout
+
+- `resources/css/app.css` — the entire cyberpunk **design system** (tokens + `.cx-*` components)
+- `resources/js/codex.js` — toasts, command palette, sound engine, count-up
+- `resources/views/layouts/codex.blade.php` — the shared master layout every page extends
+- `app/Http/Controllers/` — one controller per module
+- `database/seeders/DemoSeeder.php` — the demo world
+
+---
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Coursework / educational project. Laravel itself is MIT-licensed.

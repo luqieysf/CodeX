@@ -831,9 +831,17 @@ h1, h2, h3, h4, h5, h6 {
     100% { clip-path: inset(25% 0 60% 0); }
 }
 
-/* respect reduced-motion */
+/* respect reduced-motion — keep the bold look, drop the motion */
 @media (prefers-reduced-motion: reduce) {
-    .cx-grid-bg { animation: none; }
-    .cx-glitch::before, .cx-glitch::after { animation: none; }
-    .cx-badge--critical { animation: none; }
+    .cx-grid-bg,
+    .cx-aurora,
+    .cx-nav__brand,
+    .cx-btn--primary,
+    .cx-panel::before,
+    .cx-badge--critical { animation: none !important; }
+
+    /* Hide the glitch ghost-copies entirely — otherwise they default to
+       clip-path:inset(0) and stack as overlapping duplicate text. */
+    .cx-glitch::before,
+    .cx-glitch::after { display: none; }
 }
