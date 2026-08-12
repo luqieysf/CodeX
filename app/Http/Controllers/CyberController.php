@@ -5,10 +5,8 @@ use App\Models\Team;
 use App\Models\CyberUser;
 use App\Models\CrewMember;
 use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 
@@ -22,138 +20,54 @@ class CyberController extends Controller
         return view('homepage');
     }
     
-    // Login method (using real_name as username, cyber_nickname as password)
-    public function login(Request $request): JsonResponse
+    // Authenticate with handle (cyber_nickname) + hashed neural passkey.
+    public function login(Request $request): RedirectResponse
     {
-        try {
-            $validated = $request->validate([
-                'real_name' => 'required|string|max:255',
-                'cyber_nickname' => 'required|string|max:255',
-            ]);
-            
-            // Find user by real_name AND cyber_nickname (both must match)
-            $user = CyberUser::with('crewMember')->where('real_name', $validated['real_name'])
-                ->where('cyber_nickname', $validated['cyber_nickname'])
-                ->first();
-            
-            if (!$user) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'Invalid credentials. Neural imprint not found.'
-                ], 401);
-            }
-            
-            // Store user ID in session
-            session(['cyber_user_id' => $user->id]);
-            
-            // If user has a neural imprint, store that too
-            if ($user->neural_imprint_id) {
-                session(['neural_imprint_id' => $user->neural_imprint_id]);
-            }
-            
-            // Check if user already has a role
-            $redirectTo = $user->crewMember ? route('dashboard') : route('team.assign');
-            
-            return response()->json([
-                'status' => 'success',
-                'data' => [
-                    'cyber_nickname' => $user->cyber_nickname,
-                    'user_id' => $user->id,
-                    'has_role' => $user->crewMember ? true : false
-                ],
-                'redirect' => $redirectTo,
-                'message' => 'Neural imprint authenticated successfully'
-            ]);
-            
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'status' => 'validation_error',
-                'errors' => $e->errors(),
-                'message' => 'Please check your input data'
-            ], 422);
-            
-        } catch (\Exception $e) {
-            Log::error('Login failed: ' . $e->getMessage());
-            return response()->json([
-                'status' => 'error',
-                'message' => 'System error. Please try again.'
-            ], 500);
+        $validated = $request->validateWithBag('login', [
+            'cyber_nickname' => 'required|string|max:255',
+            'password' => 'required|string',
+        ]);
+
+        $user = CyberUser::with('crewMember')
+            ->where('cyber_nickname', $validated['cyber_nickname'])
+            ->first();
+
+        if (! $user || ! Hash::check($validated['password'], $user->password)) {
+            return back()
+                ->withInput($request->only('cyber_nickname'))
+                ->withErrors(['cyber_nickname' => 'Invalid credentials — neural imprint not found.'], 'login')
+                ->with('error', 'Authentication failed. Verify your handle and passkey.');
         }
+
+        session(['cyber_user_id' => $user->id]);
+
+        $redirectTo = $user->crewMember ? route('dashboard') : route('team.assign');
+
+        return redirect($redirectTo)
+            ->with('success', 'Neural imprint authenticated — welcome back, '.$user->cyber_nickname.'.');
     }
-    
-    // Register method (now only creates NEW users)
-    public function register(Request $request): JsonResponse
+
+    // Register a new operative with a hashed neural passkey, then auto-authenticate.
+    public function register(Request $request): RedirectResponse
     {
-        try {
-            $validated = $request->validate([
-                'real_name' => 'required|string|max:255',
-                'cyber_nickname' => 'required|string|max:255|unique:cyber_users,cyber_nickname',
-            ]);
-            
-            // Check if user already exists with same real_name OR cyber_nickname
-            $existingUser = CyberUser::where('real_name', $validated['real_name'])
-                ->orWhere('cyber_nickname', $validated['cyber_nickname'])
-                ->first();
-            
-            if ($existingUser) {
-                return response()->json([
-                    'status' => 'already_exists',
-                    'data' => [
-                        'real_name' => $existingUser->real_name,
-                        'cyber_nickname' => $existingUser->cyber_nickname,
-                        'created_at' => $existingUser->created_at->format('Y-m-d H:i:s'),
-                    ],
-                    'message' => 'This identity already exists in the database'
-                ]);
-            }
-            
-            // Create new CyberUser
-            $cyberUser = CyberUser::create([
-                'real_name' => $validated['real_name'],
-                'cyber_nickname' => $validated['cyber_nickname'],
-            ]);
-            
-            // Generate access code for neural imprint
-            $accessCode = $this->generateAccessCode();
-            
-            // Store user ID in session (auto-login after registration)
-            session(['cyber_user_id' => $cyberUser->id]);
-            
-            return response()->json([
-                'status' => 'success',
-                'data' => [
-                    'real_name' => $cyberUser->real_name,
-                    'cyber_nickname' => $cyberUser->cyber_nickname,
-                    'access_code' => $accessCode,
-                    'user_id' => $cyberUser->id,
-                ],
-                'redirect' => route('team.assign'), // Redirect to team assign after successful registration
-                'message' => 'Neural imprint registered successfully'
-            ], 201);
-            
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'status' => 'validation_error',
-                'errors' => $e->errors(),
-                'message' => 'Please check your input data'
-            ], 422);
-            
-        } catch (\Exception $e) {
-            Log::error('Registration failed: ' . $e->getMessage());
-            return response()->json([
-                'status' => 'error',
-                'message' => 'System error. Please try again.'
-            ], 500);
-        }
+        $validated = $request->validateWithBag('register', [
+            'real_name' => 'required|string|max:255',
+            'cyber_nickname' => 'required|string|max:255|unique:cyber_users,cyber_nickname',
+            'password' => 'required|string|min:6|confirmed',
+        ]);
+
+        $user = CyberUser::create([
+            'real_name' => $validated['real_name'],
+            'cyber_nickname' => $validated['cyber_nickname'],
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        session(['cyber_user_id' => $user->id]);
+
+        return redirect()->route('team.assign')
+            ->with('success', 'Neural imprint registered. Choose your role, operative.');
     }
-    
-    private function generateAccessCode(): string
-    {
-        $part1 = strtoupper(bin2hex(random_bytes(2)));
-        $part2 = strtoupper(bin2hex(random_bytes(2)));
-        return "CYBER-{$part1}-{$part2}";
-    }
-    
+
     // Show team assignment page (protected)
     public function teamAssign()
     {
