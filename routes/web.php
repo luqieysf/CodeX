@@ -42,6 +42,7 @@ Route::middleware('cyber.auth')->group(function () {
     Route::post('/idea-forge/edit/{id}', [IdeaForgeController::class, 'editIdea'])->name('idea-forge.edit');
     Route::delete('/idea-forge/delete/{id}', [IdeaForgeController::class, 'deleteIdea'])->name('idea-forge.delete');
     Route::post('/idea-forge/end-voting', [IdeaForgeController::class, 'endVoting'])->name('idea-forge.end-voting');
+    Route::post('/idea-forge/reopen-voting', [IdeaForgeController::class, 'reopenVoting'])->name('idea-forge.reopen-voting');
     Route::post('/idea-forge/reset-voting', [IdeaForgeController::class, 'resetVoting'])->name('idea-forge.reset-voting');
     Route::post('/idea-forge/reset-confirm', [IdeaForgeController::class, 'resetConfirm'])->name('idea-forge.reset-confirm');
 

@@ -49,8 +49,7 @@
                             $threat = strtolower($op->threat ?? 'low');
                             $overdue = $op->deadline && $op->deadline->lt($now) && ! in_array($op->status, ['Done', 'Failed']);
                         @endphp
-                        <article class="cx-mission cx-mission--{{ $threat }}" draggable="true"
-                                 data-op="{{ $op->id }}">
+                        <article class="cx-mission cx-mission--{{ $threat }}" data-op="{{ $op->id }}">
                             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem">
                                 <span class="cx-mission__name">{{ $op->name }}</span>
                                 <span class="cx-badge cx-badge--{{ $threat }}" style="font-size:.6rem">{{ strtoupper($op->threat ?? 'LOW') }}</span>
@@ -137,38 +136,93 @@
     document.querySelector('[data-close-op]').addEventListener('click', () => (modal.style.display = 'none'));
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
 
-    // Drag & drop status updates
-    let dragged = null;
-    document.querySelectorAll('.cx-mission').forEach(bindDrag);
-    function bindDrag(card) {
-        card.addEventListener('dragstart', () => { dragged = card; card.classList.add('is-dragging'); });
-        card.addEventListener('dragend', () => { dragged = null; card.classList.remove('is-dragging'); });
+    // Pointer-based drag & drop (reliable across mouse + touch; native HTML5
+    // DnD is flaky). Uses pointer capture + a floating ghost + elementFromPoint.
+    let drag = null;
+    const THRESHOLD = 4;
+
+    document.querySelectorAll('.cx-mission').forEach((card) => {
+        card.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            if (e.target.closest('[data-del-op]')) return;   // let delete work
+            const rect = card.getBoundingClientRect();
+            drag = {
+                card, started: false, ghost: null,
+                startX: e.clientX, startY: e.clientY,
+                dx: e.clientX - rect.left, dy: e.clientY - rect.top,
+                w: rect.width, pid: e.pointerId,
+            };
+            card.setPointerCapture(e.pointerId);
+        });
+
+        card.addEventListener('pointermove', (e) => {
+            if (!drag || drag.card !== card) return;
+            if (!drag.started) {
+                if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < THRESHOLD) return;
+                drag.started = true;
+                const g = card.cloneNode(true);
+                g.classList.add('cx-mission--ghost');
+                Object.assign(g.style, {
+                    position: 'fixed', width: drag.w + 'px', margin: 0,
+                    pointerEvents: 'none', zIndex: 999, opacity: '0.95',
+                    transform: 'rotate(1.5deg) scale(1.03)',
+                });
+                document.body.appendChild(g);
+                drag.ghost = g;
+                card.classList.add('is-dragging');
+            }
+            drag.ghost.style.left = (e.clientX - drag.dx) + 'px';
+            drag.ghost.style.top = (e.clientY - drag.dy) + 'px';
+            drag.ghost.style.display = 'none';
+            const under = document.elementFromPoint(e.clientX, e.clientY);
+            drag.ghost.style.display = '';
+            const col = under && under.closest('.cx-col');
+            document.querySelectorAll('.cx-col').forEach((c) => c.classList.toggle('is-drop', c === col));
+        });
+
+        const finish = async (e) => {
+            if (!drag || drag.card !== card) return;
+            const wasDragging = drag.started;
+            let col = null;
+            if (wasDragging) {
+                drag.ghost.style.display = 'none';
+                const under = document.elementFromPoint(e.clientX, e.clientY);
+                col = under && under.closest('.cx-col');
+            }
+            cleanup();
+            if (wasDragging && col && col.dataset.status && card.closest('.cx-col') !== col) {
+                await moveTo(card, col);
+            }
+        };
+        card.addEventListener('pointerup', finish);
+        card.addEventListener('pointercancel', () => cleanup());
+    });
+
+    function cleanup() {
+        if (!drag) return;
+        if (drag.ghost) drag.ghost.remove();
+        drag.card.classList.remove('is-dragging');
+        document.querySelectorAll('.cx-col').forEach((c) => c.classList.remove('is-drop'));
+        drag = null;
     }
 
-    document.querySelectorAll('.cx-col').forEach((col) => {
-        col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('is-drop'); });
-        col.addEventListener('dragleave', () => col.classList.remove('is-drop'));
-        col.addEventListener('drop', async (e) => {
-            e.preventDefault();
-            col.classList.remove('is-drop');
-            if (!dragged) return;
-            const id = dragged.dataset.op;
-            const status = col.dataset.status;
-            try {
-                const res = await fetch(`{{ url('ops-board') }}/${id}/update-status`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' },
-                    body: JSON.stringify({ status }),
-                }).then((r) => r.json());
-                if (!res.success) throw new Error();
-                col.querySelector('[data-col-body]').appendChild(dragged);
-                recount();
-                window.cxToast(`Moved to ${status}`, 'success');
-            } catch (err) {
-                window.cxToast('Status update failed', 'error');
-            }
-        });
-    });
+    async function moveTo(card, col) {
+        const id = card.dataset.op;
+        const status = col.dataset.status;
+        try {
+            const res = await fetch(`{{ url('ops-board') }}/${id}/update-status`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ status }),
+            }).then((r) => r.json());
+            if (!res.success) throw new Error();
+            col.querySelector('[data-col-body]').appendChild(card);
+            recount();
+            window.cxToast(`Moved to ${status}`, 'success');
+        } catch (err) {
+            window.cxToast('Status update failed', 'error');
+        }
+    }
 
     // Delete
     document.querySelectorAll('[data-del-op]').forEach((btn) => {

@@ -660,10 +660,15 @@ h1, h2, h3, h4, h5, h6 {
     padding: 0.85rem;
     margin-bottom: 0.7rem;
     cursor: grab;
+    touch-action: none;   /* let pointer-drag own the gesture (mouse + touch) */
+    user-select: none;
     transition: transform var(--cx-fast), box-shadow var(--cx-fast);
 }
 .cx-mission:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); transform: translateY(-1px); }
-.cx-mission.is-dragging { opacity: 0.4; }
+.cx-mission:active { cursor: grabbing; }
+.cx-mission.is-dragging { opacity: 0.35; }
+.cx-mission--ghost { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(0, 240, 255, 0.4); }
+.cx-mission [data-del-op] { touch-action: auto; }
 .cx-mission--low { border-left-color: var(--cx-green); }
 .cx-mission--medium { border-left-color: var(--cx-amber); }
 .cx-mission--critical { border-left-color: var(--cx-red); }

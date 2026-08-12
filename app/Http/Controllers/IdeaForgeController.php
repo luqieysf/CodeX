@@ -217,6 +217,20 @@ class IdeaForgeController extends Controller
     }
 
     /**
+     * Reopen voting without deleting ideas (clears winner/tie flags).
+     */
+    public function reopenVoting()
+    {
+        $workspace = $this->getWorkspace();
+        $workspace->update(['voting_active' => true]);
+        $workspace->ideas()->update(['is_winner' => false, 'is_tied' => false]);
+
+        Activity::record('idea.reopened', 'reopened the voting session');
+
+        return redirect()->back()->with('success', 'Voting reopened — cast your signals.');
+    }
+
+    /**
      * Reset voting session (delete all ideas and start fresh)
      */
     public function resetVoting()

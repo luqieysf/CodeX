@@ -75,6 +75,11 @@
                         @csrf
                         <button type="submit" class="cx-btn" style="width:100%">Tally &amp; End Voting</button>
                     </form>
+                @else
+                    <form method="POST" action="{{ route('idea-forge.reopen-voting') }}" style="margin-bottom:.6rem">
+                        @csrf
+                        <button type="submit" class="cx-btn cx-btn--primary" style="width:100%">↻ Reopen Voting</button>
+                    </form>
                 @endif
                 <form method="POST" action="{{ route('idea-forge.reset-voting') }}"
                       onsubmit="return confirm('Reset wipes ALL ideas and starts fresh. Continue?')">
