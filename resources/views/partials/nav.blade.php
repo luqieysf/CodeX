@@ -1,0 +1,34 @@
+@php
+    // Nav items: [label, route-name, active-pattern]. Team appears once its
+    // route exists (Phase 5) — guarded so Phase 1 doesn't 404.
+    $items = [
+        ['DASHBOARD',  'dashboard',        'dashboard'],
+        ['IDEA FORGE', 'idea-forge.index', 'idea-forge.*'],
+        ['OPS BOARD',  'ops-board',        'ops-board*'],
+        ['DATA VAULT', 'datavault.index',  'datavault.*'],
+        ['GAMES',      'game.center',      'game.center'],
+    ];
+    if (Route::has('team.index')) {
+        $items[] = ['TEAM', 'team.index', 'team.*'];
+    }
+@endphp
+<nav class="cx-nav">
+    <a href="{{ Route::has('dashboard') ? route('dashboard') : url('/') }}"
+       class="cx-nav__brand cx-glitch" data-text="CODEX">CODEX</a>
+
+    <button type="button" class="cx-nav__toggle" data-cx-nav-toggle
+            aria-label="Toggle navigation" aria-expanded="false">≡</button>
+
+    <div class="cx-nav__links" data-cx-nav-links>
+        @foreach ($items as [$label, $routeName, $pattern])
+            @if (Route::has($routeName))
+                <a href="{{ route($routeName) }}"
+                   class="cx-nav__link {{ request()->routeIs($pattern) ? 'is-active' : '' }}">
+                    {{ $label }}
+                </a>
+            @endif
+        @endforeach
+    </div>
+
+    @include('partials.user-chip')
+</nav>

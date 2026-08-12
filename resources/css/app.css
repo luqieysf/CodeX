@@ -320,6 +320,33 @@ h1, h2, h3, h4, h5, h6 {
     background: rgba(0, 240, 255, 0.08);
     box-shadow: inset 0 -2px 0 var(--cx-cyan);
 }
+.cx-nav__toggle {
+    display: none;
+    background: transparent;
+    border: 1px solid var(--cx-border-soft);
+    border-radius: 3px;
+    color: var(--cx-cyan);
+    padding: 0.4rem 0.6rem;
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+}
+@media (max-width: 860px) {
+    .cx-nav { flex-wrap: wrap; }
+    .cx-nav__toggle { display: inline-flex; order: 3; margin-left: auto; }
+    .cx-nav__links {
+        order: 4;
+        flex-basis: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+        overflow: hidden;
+        max-height: 0;
+        transition: max-height 0.3s ease;
+    }
+    .cx-nav__links--open { max-height: 460px; margin-top: 0.5rem; }
+    .cx-nav__link { text-align: center; }
+}
 
 /* ------------------------------------------------------------------ chip */
 .cx-chip {
