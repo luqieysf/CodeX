@@ -16,19 +16,24 @@
     <a href="{{ Route::has('dashboard') ? route('dashboard') : url('/') }}"
        class="cx-nav__brand cx-glitch" data-text="CODEX">CODEX</a>
 
-    <button type="button" class="cx-nav__toggle" data-cx-nav-toggle
-            aria-label="Toggle navigation" aria-expanded="false">≡</button>
+    @if (! empty($currentUser))
+        <button type="button" class="cx-nav__toggle" data-cx-nav-toggle
+                aria-label="Toggle navigation" aria-expanded="false">≡</button>
 
-    <div class="cx-nav__links" data-cx-nav-links>
-        @foreach ($items as [$label, $routeName, $pattern])
-            @if (Route::has($routeName))
-                <a href="{{ route($routeName) }}"
-                   class="cx-nav__link {{ request()->routeIs($pattern) ? 'is-active' : '' }}">
-                    {{ $label }}
-                </a>
-            @endif
-        @endforeach
-    </div>
+        <div class="cx-nav__links" data-cx-nav-links>
+            @foreach ($items as [$label, $routeName, $pattern])
+                @if (Route::has($routeName))
+                    <a href="{{ route($routeName) }}"
+                       class="cx-nav__link {{ request()->routeIs($pattern) ? 'is-active' : '' }}">
+                        {{ $label }}
+                    </a>
+                @endif
+            @endforeach
+        </div>
 
-    @include('partials.user-chip')
+        @include('partials.user-chip')
+    @else
+        <span style="flex:1"></span>
+        <span class="cx-heading-kicker" style="opacity:.7">// SECURE TERMINAL</span>
+    @endif
 </nav>

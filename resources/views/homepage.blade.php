@@ -1,301 +1,119 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CODEX // Neural Authentication</title>
-    <link rel="stylesheet" href="{{ asset('css/homepage.css') }}">
-    <!-- Include SweetAlert2 for beautiful pop-ups -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-</head>
-<body>
-    <div class="matrix-bg"></div>
-    
-    <div class="container">
-        <div class="header">
-            <h1 class="title glitch">CODEX NETWORK</h1>
-            <p class="subtitle">NEURAL IMPRINT AUTHENTICATION</p>
-            <div class="terminal-text" id="terminalStatus">
-                > SYSTEM READY FOR AUTHENTICATION<br>
-                > ENTER CREDENTIALS...
-            </div>
-        </div>
+@extends('layouts.codex')
 
-        <!-- LOGIN FORM (default) -->
-        <form id="loginForm" class="auth-form">
+@section('title', 'CodeX // Neural Authentication')
+
+@php
+    // Show the register panel if a registration attempt just failed validation.
+    $activeForm = $errors->getBag('register')->isNotEmpty() ? 'register' : 'login';
+@endphp
+
+@section('content')
+    <div style="max-width:460px;margin:2rem auto 0">
+        <header style="text-align:center;margin-bottom:1.75rem">
+            <h1 style="font-size:2.4rem;margin-bottom:.4rem">
+                <span class="cx-glitch" data-text="CODEX" style="color:var(--cx-cyan)">CODEX</span>
+            </h1>
+            <p class="cx-heading-kicker">NEURAL IMPRINT AUTHENTICATION</p>
+            <div class="cx-terminal" style="margin-top:1rem;text-align:left">
+                &gt; SYSTEM READY FOR AUTHENTICATION<br>
+                &gt; AWAITING CREDENTIALS<span style="animation:cx-flicker 1s steps(1) infinite">_</span>
+            </div>
+        </header>
+
+        {{-- LOGIN --}}
+        <form method="POST" action="{{ route('login') }}"
+              class="cx-panel cx-auth-form" data-auth-panel="login"
+              style="{{ $activeForm === 'login' ? '' : 'display:none' }}">
             @csrf
-            <div class="form-group">
-                <label class="label" for="login_real_name">REAL NAME</label>
-                <input type="text" 
-                       id="login_real_name" 
-                       name="real_name" 
-                       class="input-field" 
-                       placeholder="Enter your legal designation"
-                       required>
+            <h2 style="font-size:1.05rem;color:var(--cx-cyan);margin-bottom:1.25rem">// AUTHENTICATE IMPRINT</h2>
+
+            <div style="margin-bottom:1rem">
+                <label class="cx-label" for="login_handle">Cyber Handle</label>
+                <input id="login_handle" name="cyber_nickname" class="cx-input"
+                       value="{{ old('cyber_nickname') }}" placeholder="your digital handle"
+                       autocomplete="username" required>
+                @error('cyber_nickname', 'login')
+                    <p class="cx-field-error">{{ $message }}</p>
+                @enderror
             </div>
 
-            <div class="form-group">
-                <label class="label" for="login_cyber_nickname">CYBER NICKNAME</label>
-                <input type="text" 
-                       id="login_cyber_nickname" 
-                       name="cyber_nickname" 
-                       class="input-field" 
-                       placeholder="Enter your digital handle"
-                       required>
-                <small style="color: rgba(0, 240, 255, 0.6); display: block; margin-top: 0.5rem;">
-                    Your neural imprint identity
-                </small>
+            <div style="margin-bottom:1.5rem">
+                <label class="cx-label" for="login_key">Neural Passkey</label>
+                <input id="login_key" name="password" type="password" class="cx-input"
+                       placeholder="••••••••" autocomplete="current-password" required>
+                @error('password', 'login')
+                    <p class="cx-field-error">{{ $message }}</p>
+                @enderror
             </div>
 
-            <div class="button-group">
-                <button type="submit" class="cyber-button primary">
-                    AUTHENTICATE IMPRINT
-                </button>
-                
-                <button type="button" id="showRegisterBtn" class="cyber-button secondary">
-                    REGISTER NEW IMPRINT
-                </button>
+            <div style="display:flex;flex-direction:column;gap:.75rem">
+                <button type="submit" class="cx-btn cx-btn--primary">Authenticate Imprint</button>
+                <button type="button" class="cx-btn cx-btn--ghost" data-show-form="register">Register New Imprint</button>
             </div>
         </form>
 
-        <!-- REGISTER FORM (hidden by default) -->
-        <form id="registerForm" class="auth-form" style="display: none;">
+        {{-- REGISTER --}}
+        <form method="POST" action="{{ route('register') }}"
+              class="cx-panel cx-panel--magenta cx-auth-form" data-auth-panel="register"
+              style="{{ $activeForm === 'register' ? '' : 'display:none' }}">
             @csrf
-            <div class="form-group">
-                <label class="label" for="register_real_name">REAL NAME</label>
-                <input type="text" 
-                       id="register_real_name" 
-                       name="real_name" 
-                       class="input-field" 
-                       placeholder="Enter your legal designation"
-                       required>
+            <h2 style="font-size:1.05rem;color:var(--cx-magenta);margin-bottom:1.25rem">// REGISTER NEURAL IMPRINT</h2>
+
+            <div style="margin-bottom:1rem">
+                <label class="cx-label" for="reg_name">Real Name</label>
+                <input id="reg_name" name="real_name" class="cx-input"
+                       value="{{ old('real_name') }}" placeholder="your legal designation" required>
+                @error('real_name', 'register')<p class="cx-field-error">{{ $message }}</p>@enderror
             </div>
 
-            <div class="form-group">
-                <label class="label" for="register_cyber_nickname">CYBER NICKNAME</label>
-                <input type="text" 
-                       id="register_cyber_nickname" 
-                       name="cyber_nickname" 
-                       class="input-field" 
-                       placeholder="Choose your digital handle"
-                       required>
-                <small style="color: rgba(0, 240, 255, 0.6); display: block; margin-top: 0.5rem;">
-                    This will be your permanent network identity
-                </small>
+            <div style="margin-bottom:1rem">
+                <label class="cx-label" for="reg_handle">Cyber Handle</label>
+                <input id="reg_handle" name="cyber_nickname" class="cx-input"
+                       value="{{ old('cyber_nickname') }}" placeholder="choose a unique handle"
+                       autocomplete="username" required>
+                @error('cyber_nickname', 'register')<p class="cx-field-error">{{ $message }}</p>@enderror
             </div>
 
-            <div class="button-group">
-                <button type="submit" class="cyber-button primary">
-                    REGISTER NEURAL IMPRINT
-                </button>
-                
-                <button type="button" id="showLoginBtn" class="cyber-button secondary">
-                    BACK TO AUTHENTICATION
-                </button>
+            <div style="margin-bottom:1rem">
+                <label class="cx-label" for="reg_key">Neural Passkey</label>
+                <input id="reg_key" name="password" type="password" class="cx-input"
+                       placeholder="min 6 characters" autocomplete="new-password" required>
+                @error('password', 'register')<p class="cx-field-error">{{ $message }}</p>@enderror
+            </div>
+
+            <div style="margin-bottom:1.5rem">
+                <label class="cx-label" for="reg_key2">Confirm Passkey</label>
+                <input id="reg_key2" name="password_confirmation" type="password" class="cx-input"
+                       placeholder="re-enter passkey" autocomplete="new-password" required>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:.75rem">
+                <button type="submit" class="cx-btn cx-btn--primary">Register Neural Imprint</button>
+                <button type="button" class="cx-btn cx-btn--ghost" data-show-form="login">Back to Authentication</button>
             </div>
         </form>
 
-        <div class="footer">
-            <div class="system-info">
-                <span>v2.0.1 // NEURAL AUTHENTICATION SYSTEM</span>
-                <span>STATUS: <span style="color: #00ff41;">SECURE</span></span>
-                <span>{{ date('Y-m-d H:i:s') }} UTC</span>
-            </div>
-        </div>
+        <footer style="margin-top:1.5rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+                       font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--cx-text-muted)">
+            <span>v3.0 // NEURAL AUTH</span>
+            <span>STATUS: <span style="color:var(--cx-green)">SECURE</span></span>
+            <span>{{ now()->format('Y-m-d H:i') }} UTC</span>
+        </footer>
     </div>
+@endsection
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const loginForm = document.getElementById('loginForm');
-            const registerForm = document.getElementById('registerForm');
-            const showRegisterBtn = document.getElementById('showRegisterBtn');
-            const showLoginBtn = document.getElementById('showLoginBtn');
-            const terminalStatus = document.getElementById('terminalStatus');
-            
-            // Toggle between login and register forms
-            showRegisterBtn.addEventListener('click', function() {
-                loginForm.style.display = 'none';
-                registerForm.style.display = 'block';
-                terminalStatus.innerHTML = '> INITIATING NEW IMPRINT REGISTRATION<br>> ENTER NEW IDENTITY...';
-            });
-            
-            showLoginBtn.addEventListener('click', function() {
-                registerForm.style.display = 'none';
-                loginForm.style.display = 'block';
-                terminalStatus.innerHTML = '> SYSTEM READY FOR AUTHENTICATION<br>> ENTER CREDENTIALS...';
-            });
-            
-            // Handle login form submission
-            loginForm.addEventListener('submit', async function(e) {
-                e.preventDefault();
-                
-                const submitBtn = loginForm.querySelector('button[type="submit"]');
-                const originalText = submitBtn.textContent;
-                submitBtn.textContent = 'AUTHENTICATING...';
-                submitBtn.disabled = true;
-                
-                try {
-                    const formData = new FormData(loginForm);
-                    
-                    const response = await fetch("{{ route('login') }}", {
-                        method: 'POST',
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                        },
-                        body: formData
-                    });
-                    
-                    const result = await response.json();
-                    
-                    if (response.ok && result.status === 'success') {
-                        // Login successful
-                        Swal.fire({
-                            title: 'AUTHENTICATION SUCCESSFUL',
-                            html: '<div style="font-family: monospace; color: #00ff41;">' +
-                                  '> NEURAL IMPRINT VERIFIED<br>' +
-                                  '> WELCOME: ' + result.data.cyber_nickname + '<br>' +
-                                  '> STATUS: AUTHENTICATED</div>',
-                            icon: 'success',
-                            background: '#0a0a0a',
-                            color: '#fff',
-                            confirmButtonText: 'PROCEED',
-                            confirmButtonColor: '#00ff41',
-                            customClass: {
-                                popup: 'cyber-popup',
-                                title: 'cyber-title'
-                            }
-                        }).then(() => {
-                            // Redirect to team assign page
-                            window.location.href = result.redirect;
-                        });
-                    } else {
-                        // Login failed
-                        throw new Error(result.message || 'Authentication failed');
-                    }
-                    
-                } catch (error) {
-                    Swal.fire({
-                        title: 'AUTHENTICATION FAILED',
-                        text: error.message,
-                        icon: 'error',
-                        background: '#0a0a0a',
-                        color: '#fff',
-                        confirmButtonText: 'RETRY',
-                        confirmButtonColor: '#ff003c'
-                    });
-                } finally {
-                    submitBtn.textContent = originalText;
-                    submitBtn.disabled = false;
-                }
-            });
-            
-            // Handle register form submission
-            registerForm.addEventListener('submit', async function(e) {
-                e.preventDefault();
-                
-                const submitBtn = registerForm.querySelector('button[type="submit"]');
-                const originalText = submitBtn.textContent;
-                submitBtn.textContent = 'PROCESSING...';
-                submitBtn.disabled = true;
-                
-                try {
-                    const formData = new FormData(registerForm);
-                    
-                    const response = await fetch("{{ route('register') }}", {
-                        method: 'POST',
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                        },
-                        body: formData
-                    });
-                    
-                    const result = await response.json();
-                    
-                    if (result.status === 'already_exists') {
-                        // Imprint already exists
-                        Swal.fire({
-                            title: 'IMPRINT ALREADY EXISTS',
-                            html: '<div style="font-family: monospace; color: #ffcc00;">' +
-                                  '> IDENTITY ALREADY REGISTERED<br>' +
-                                  '> REAL NAME: ' + result.data.real_name + '<br>' +
-                                  '> NICKNAME: ' + result.data.cyber_nickname + '<br>' +
-                                  '> REGISTERED: ' + result.data.created_at + '</div>',
-                            icon: 'warning',
-                            background: '#0a0a0a',
-                            color: '#fff',
-                            confirmButtonText: 'ACKNOWLEDGE',
-                            confirmButtonColor: '#00b3ff',
-                            customClass: {
-                                popup: 'cyber-popup',
-                                title: 'cyber-title'
-                            }
-                        }).then(() => {
-                            // Switch back to login form
-                            registerForm.style.display = 'none';
-                            loginForm.style.display = 'block';
-                            terminalStatus.innerHTML = '> SYSTEM READY FOR AUTHENTICATION<br>> ENTER CREDENTIALS...';
-                        });
-                    } else if (response.ok && result.status === 'success') {
-                        // Registration successful
-                        Swal.fire({
-                            title: 'NEURAL IMPRINT REGISTERED',
-                            html: '<div style="font-family: monospace; color: #00ff41;">' +
-                                  '> IMPRINT SUCCESSFULLY CAPTURED<br>' +
-                                  '> REAL NAME: ' + result.data.real_name + '<br>' +
-                                  '> NICKNAME: ' + result.data.cyber_nickname + '<br>' +
-                                  '> ACCESS CODE: ' + result.data.access_code + '<br>' +
-                                  '> STATUS: ACTIVE</div>',
-                            icon: 'success',
-                            background: '#0a0a0a',
-                            color: '#fff',
-                            confirmButtonText: 'PROCEED',
-                            confirmButtonColor: '#00ff41',
-                            customClass: {
-                                popup: 'cyber-popup',
-                                title: 'cyber-title'
-                            }
-                        }).then(() => {
-                            // Redirect to team assign page
-                            window.location.href = result.redirect;
-                        });
-                    } else {
-                        throw new Error(result.message || 'Registration failed');
-                    }
-                    
-                } catch (error) {
-                    Swal.fire({
-                        title: 'REGISTRATION FAILED',
-                        text: error.message,
-                        icon: 'error',
-                        background: '#0a0a0a',
-                        color: '#fff',
-                        confirmButtonText: 'RETRY',
-                        confirmButtonColor: '#ff003c'
-                    });
-                } finally {
-                    submitBtn.textContent = originalText;
-                    submitBtn.disabled = false;
-                }
+@push('scripts')
+<script>
+    (function () {
+        var panels = document.querySelectorAll('[data-auth-panel]');
+        document.querySelectorAll('[data-show-form]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var target = btn.getAttribute('data-show-form');
+                panels.forEach(function (p) {
+                    p.style.display = p.getAttribute('data-auth-panel') === target ? '' : 'none';
+                });
             });
         });
-    </script>
-    
-    <style>
-        .auth-form {
-            transition: all 0.3s ease;
-        }
-        .cyber-popup {
-            border: 1px solid #00ff41;
-            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
-        }
-        .cyber-title {
-            font-family: 'Courier New', monospace;
-            color: #00ff41;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-    </style>
-</body>
-</html>
+    })();
+</script>
+@endpush

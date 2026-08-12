@@ -241,6 +241,14 @@ h1, h2, h3, h4, h5, h6 {
     box-shadow: 0 0 0 1px var(--cx-cyan), 0 0 16px rgba(0, 240, 255, 0.25);
     background: rgba(0, 240, 255, 0.04);
 }
+.cx-field-error {
+    margin-top: 0.4rem;
+    font-family: 'Share Tech Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    color: var(--cx-red);
+    letter-spacing: 0.04em;
+}
+.cx-field-error::before { content: '⚠ '; }
 
 /* --------------------------------------------------------------------- badge */
 .cx-badge {
