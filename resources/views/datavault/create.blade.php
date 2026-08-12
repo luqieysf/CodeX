@@ -1,207 +1,106 @@
-@extends('layouts.apps')
+@extends('layouts.codex')
+
+@section('title', 'CodeX // Upload')
 
 @section('content')
-<div class="cyber-container upload-page">
-    <!-- Background Effects -->
-    <div class="matrix-bg"></div>
-    <div class="cyber-grid"></div>
-    <div class="scanlines"></div>
-    
-    <div class="container upload-page">
-        <h2 class="neon-title">📤 Upload to Data Vault</h2>
-        <p class="section-subtitle">
-            Share knowledge with your team. One file at a time.
-        </p>
+    <header style="margin-bottom:1.5rem">
+        <p class="cx-heading-kicker" style="color:var(--cx-green)">// DATA VAULT</p>
+        <h1 style="font-size:2rem">⬆ Upload Artifact</h1>
+        <p style="color:var(--cx-text-muted)">Share intel with your crew. One file at a time (max 10 MB).</p>
+    </header>
 
-        <div class="upload-card" id="dropArea">
-            <div class="upload-icon">⚡</div>
-
-            <form action="{{ route('datavault.store') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
-                @csrf
-
-                <!-- File Input -->
-                <label class="file-label">
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:1.5rem;align-items:start">
+        <form method="POST" action="{{ route('datavault.store') }}" enctype="multipart/form-data" class="cx-panel" id="upload-form">
+            @csrf
+            <div id="drop-area" style="border:1px dashed var(--cx-border-glow);border-radius:6px;padding:2rem;text-align:center;transition:all .2s;cursor:pointer">
+                <div style="font-size:2.4rem">⚡</div>
+                <label class="cx-btn cx-btn--primary" style="margin-top:.75rem;cursor:pointer">
                     Choose File
-                    <input type="file" name="file" id="fileInput" required hidden>
+                    <input type="file" name="file" id="file-input" hidden required>
                 </label>
-                <p id="fileName" class="file-name">No file selected</p>
-
-                <!-- Description Input -->
-                <label class="file-label" style="margin-top:15px; display:block;">
-                    File Description
-                    <textarea name="description" id="fileDescription"
-                        placeholder="Add a short description..."
-                        rows="4"
-                    ></textarea>
-                </label>
-
-                <!-- Progress Bar -->
-                <div class="progress-bar">
-                    <div class="progress"></div>
-                </div>
-
-                <!-- Preview -->
-                <div id="previewContainer"></div>
-                <div id="descriptionPreview"></div>
-
-                <button type="submit" class="upload-btn">
-                    <span>⚡</span> Upload File
-                </button>
-            </form>
-
-            <div class="upload-tips" id="dynamicTip">
-                <p>💡 Tip:</p>
-                <ul>
-                    <li>PDF for documents</li>
-                    <li>Images for visuals</li>
-                    <li>Audio for briefings</li>
-                </ul>
+                <p id="file-name" style="font-family:'Share Tech Mono',monospace;font-size:.75rem;color:var(--cx-text-muted);margin-top:.75rem">No file selected</p>
+                <p style="font-family:'Share Tech Mono',monospace;font-size:.66rem;color:var(--cx-text-muted);opacity:.6">…or drag &amp; drop here</p>
             </div>
-        </div>
 
-        <!-- Recent Uploads -->
-        <div class="recent-uploads">
-            <h3 class="section-subtitle" style="text-align:left; margin-bottom:20px;">📂 Recent Uploads</h3>
+            @error('file')<p class="cx-field-error" style="margin-top:.6rem">{{ $message }}</p>@enderror
 
-            <input type="text" id="searchFiles" class="input-cyber" placeholder="Search recent uploads...">
+            <div id="preview" style="margin-top:1rem"></div>
 
-            @if($recentFiles->isEmpty())
-                <p style="color:var(--neon-purple); text-align:center;">No recent uploads yet</p>
+            <div style="margin:1rem 0">
+                <label class="cx-label" for="desc">Description</label>
+                <textarea id="desc" name="description" class="cx-input" rows="3" maxlength="255" placeholder="short description…"></textarea>
+            </div>
+
+            <button type="submit" class="cx-btn cx-btn--primary" style="width:100%">⚡ Transmit to Vault</button>
+        </form>
+
+        <aside class="cx-panel">
+            <h2 style="font-size:1rem;color:var(--cx-cyan);margin-bottom:1rem">// RECENT UPLOADS</h2>
+            <input type="text" id="search" class="cx-input" placeholder="search…" style="margin-bottom:1rem;font-size:.8rem">
+            @if ($recentFiles->isEmpty())
+                <div class="cx-empty">No recent uploads.</div>
             @else
-                <div class="recent-grid" id="recentGrid">
-                    @foreach($recentFiles as $file)
-                    <div class="recent-file-card {{ strtolower($file->role) }}">
-                        <span class="role-badge">{{ strtoupper($file->role) }}</span>
-                        <p>{{ $file->name }} (v{{ $file->version }})</p>
-                        @if($file->description)
-                            <p style="font-size:12px; color:var(--neon-blue);">{{ $file->description }}</p>
-                        @endif
-                        <div class="file-actions">
-                            <a href="{{ asset($file->path) }}" class="download-btn" download>⬇ Download</a>
+                <div id="recent" style="display:flex;flex-direction:column;gap:.6rem">
+                    @foreach ($recentFiles as $file)
+                        <div class="cx-chip" data-name="{{ strtolower($file->name) }}" style="justify-content:space-between;padding:.55rem .7rem">
+                            <div style="min-width:0">
+                                <div style="font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ $file->name }}</div>
+                                <div style="font-family:'Share Tech Mono',monospace;font-size:.62rem;color:var(--cx-text-muted)">v{{ $file->version }} · {{ strtoupper($file->role ?? 'OP') }}</div>
+                            </div>
+                            <a href="{{ asset($file->path) }}" class="cx-nav__link" style="padding:.2rem .5rem;font-size:.65rem" download>⬇</a>
                         </div>
-                    </div>
                     @endforeach
                 </div>
             @endif
-        </div>
-
-        <div class="quote-box" id="quoteBox">
-            <p>💬 "Knowledge shared is power doubled!"</p>
-        </div>
-
-        <a href="{{ route('datavault.index') }}" class="back-btn-cyber">
-            ← Back to Vault
-        </a>
+            <a href="{{ route('datavault.index') }}" class="cx-btn cx-btn--ghost" style="width:100%;margin-top:1rem">← Back to Vault</a>
+        </aside>
     </div>
-</div>
-
-<script>
-// File input display
-const fileInput = document.getElementById('fileInput');
-const fileNameEl = document.getElementById('fileName');
-const progressBar = document.querySelector('.progress');
-const descriptionInput = document.getElementById('fileDescription');
-const descriptionPreview = document.getElementById('descriptionPreview');
-const dropArea = document.getElementById('dropArea');
-
-fileInput.addEventListener('change', handleFileSelect);
-descriptionInput.addEventListener('input', updateDescriptionPreview);
-
-function handleFileSelect(e){
-    const file = fileInput.files[0];
-    fileNameEl.innerText = file?.name || 'No file selected';
-
-    progressBar.style.width = '100%';
-    setTimeout(() => progressBar.style.width = '0', 1500);
-
-    showPreview(file);
-}
-
-// Update description preview live
-function updateDescriptionPreview(){
-    descriptionPreview.innerText = descriptionInput.value ? '📝 ' + descriptionInput.value : '';
-}
-
-// Drag & drop
-['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-    dropArea.addEventListener(eventName, preventDefaults, false);
-});
-
-function preventDefaults(e) {
-    e.preventDefault();
-    e.stopPropagation();
-}
-
-['dragenter', 'dragover'].forEach(eventName => {
-    dropArea.addEventListener(eventName, highlight, false);
-});
-
-['dragleave', 'drop'].forEach(eventName => {
-    dropArea.addEventListener(eventName, unhighlight, false);
-});
-
-function highlight(e) {
-    dropArea.classList.add('drag-over');
-}
-
-function unhighlight(e) {
-    dropArea.classList.remove('drag-over');
-}
-
-dropArea.addEventListener('drop', handleDrop, false);
-
-function handleDrop(e) {
-    const dt = e.dataTransfer;
-    const files = dt.files;
-    fileInput.files = files;
-    handleFileSelect();
-}
-
-// Live preview
-function showPreview(file){
-    const container = document.getElementById('previewContainer');
-    container.innerHTML = '';
-    if(!file) return;
-    const ext = file.name.split('.').pop().toLowerCase();
-
-    if(['png','jpg','jpeg','gif'].includes(ext)){
-        const img = document.createElement('img');
-        img.src = URL.createObjectURL(file);
-        img.style.maxWidth = '100%';
-        container.appendChild(img);
-    } else if(ext === 'mp3'){
-        const audio = document.createElement('audio');
-        audio.src = URL.createObjectURL(file);
-        audio.controls = true;
-        audio.style.width = '100%';
-        container.appendChild(audio);
-    } else if(ext === 'pdf'){
-        const iframe = document.createElement('iframe');
-        iframe.src = URL.createObjectURL(file);
-        iframe.style.width = '100%';
-        iframe.style.height = '200px';
-        container.appendChild(iframe);
-    }
-}
-
-// Search/filter recent uploads
-document.getElementById('searchFiles').addEventListener('input', e => {
-    const q = e.target.value.toLowerCase();
-    document.querySelectorAll('#recentGrid .recent-file-card').forEach(card => {
-        const text = card.querySelector('p').innerText.toLowerCase();
-        card.style.display = text.includes(q) ? 'block' : 'none';
-    });
-});
-
-// Dynamic quotes
-const quotes = [
-    '💬 "Knowledge shared is power doubled!"',
-    '💬 "Upload. Share. Conquer."',
-    '💬 "Teamwork makes the dream work."',
-    '💬 "Data is the new fuel."',
-    '💬 "Organize your knowledge like a hacker."'
-];
-const quoteBox = document.getElementById('quoteBox');
-quoteBox.querySelector('p').innerText = quotes[Math.floor(Math.random() * quotes.length)];
-</script>
 @endsection
+
+@push('scripts')
+<script>
+(function () {
+    const input = document.getElementById('file-input');
+    const nameEl = document.getElementById('file-name');
+    const preview = document.getElementById('preview');
+    const drop = document.getElementById('drop-area');
+
+    function show() {
+        const file = input.files[0];
+        nameEl.textContent = file ? file.name : 'No file selected';
+        preview.innerHTML = '';
+        if (!file) return;
+        const ext = file.name.split('.').pop().toLowerCase();
+        const url = URL.createObjectURL(file);
+        if (['png','jpg','jpeg','gif','webp'].includes(ext)) {
+            const img = document.createElement('img');
+            img.src = url; img.style.maxWidth = '100%'; img.style.borderRadius = '4px';
+            preview.appendChild(img);
+        } else if (ext === 'mp3') {
+            const a = document.createElement('audio'); a.src = url; a.controls = true; a.style.width = '100%';
+            preview.appendChild(a);
+        } else if (ext === 'pdf') {
+            const f = document.createElement('iframe'); f.src = url; f.style.width = '100%'; f.style.height = '220px'; f.style.border = '0';
+            preview.appendChild(f);
+        }
+    }
+    input.addEventListener('change', show);
+
+    ['dragenter','dragover','dragleave','drop'].forEach((ev) =>
+        drop.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); }));
+    ['dragenter','dragover'].forEach((ev) =>
+        drop.addEventListener(ev, () => drop.style.borderColor = 'var(--cx-cyan)'));
+    ['dragleave','drop'].forEach((ev) =>
+        drop.addEventListener(ev, () => drop.style.borderColor = 'var(--cx-border-glow)'));
+    drop.addEventListener('drop', (e) => { input.files = e.dataTransfer.files; show(); });
+
+    const search = document.getElementById('search');
+    if (search) search.addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll('#recent [data-name]').forEach((c) => {
+            c.style.display = c.dataset.name.includes(q) ? '' : 'none';
+        });
+    });
+})();
+</script>
+@endpush

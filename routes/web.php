@@ -57,9 +57,7 @@ Route::middleware('cyber.auth')->group(function () {
         Route::get('/upload', [DataVaultController::class, 'create'])->name('datavault.create');
         Route::post('/upload', [DataVaultController::class, 'store'])->name('datavault.store');
         Route::post('/add-comment/{fileId}', [DataVaultController::class, 'addComment'])->name('datavault.addComment');
-        Route::post('/{file}/comment', [DataVaultController::class, 'comment'])->name('datavault.comment');
         Route::delete('/{file}', [DataVaultController::class, 'destroy'])->name('datavault.destroy');
-        Route::get('/download/{id}', [DataVaultController::class, 'download'])->name('datavault.download');
     });
 
     // Game Center

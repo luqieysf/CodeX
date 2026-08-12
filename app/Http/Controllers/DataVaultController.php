@@ -40,18 +40,11 @@ class DataVaultController extends Controller
         $file->version = 1;
         $file->description = $request->description ?? null;
 
-        // Mock user
-        $mockUsers = [
-            1 => ['name'=>'Leader','role'=>'leader'],
-            2 => ['name'=>'Strategist','role'=>'strategist'],
-            3 => ['name'=>'Scout','role'=>'scout'],
-            4 => ['name'=>'Hacker','role'=>'hacker'],
-            5 => ['name'=>'Enforcer','role'=>'enforcer']
-        ];
-        $randId = rand(1,5);
-        $file->user_id = $randId;
-        $file->user_name = $mockUsers[$randId]['name'];
-        $file->role = $mockUsers[$randId]['role'];
+        // Attribute the upload to the authenticated operative.
+        $operative = \App\Models\CyberUser::with('crewMember')->find(session('cyber_user_id'));
+        $file->user_id = $operative?->id ?? 0;
+        $file->user_name = $operative?->cyber_nickname ?? 'unknown';
+        $file->role = $operative?->crewMember?->role ?? 'operative';
 
         $file->save();
 
