@@ -63,8 +63,9 @@ Route::middleware('cyber.auth')->group(function () {
     });
 
     // Game Center
-    Route::get('/mini-game', fn () => view('game-center'))->name('game.center');
+    Route::get('/mini-game', [GameController::class, 'center'])->name('game.center');
     Route::get('/games/memory', [GameController::class, 'memory'])->name('games.memory');
     Route::get('/games/skribbl', [GameController::class, 'skribbl'])->name('games.skribbl');
     Route::get('/games/codenames', [GameController::class, 'codenames'])->name('games.codenames');
+    Route::post('/games/score', [GameController::class, 'storeScore'])->name('games.score');
 });

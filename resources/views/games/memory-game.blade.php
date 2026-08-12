@@ -671,6 +671,21 @@
             finalScore1.textContent = player1Score;
             finalScore2.textContent = player2Score;
 
+            // Log the winning score to the CodeX leaderboard.
+            fetch('{{ route('games.score') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({
+                    game: 'memory',
+                    score: Math.max(player1Score, player2Score),
+                    meta: { p1: player1Score, p2: player2Score },
+                }),
+            }).catch(() => {});
+
             setTimeout(() => {
                 winnerOverlay.style.display = 'flex';
             }, 1000);
@@ -682,9 +697,9 @@
             initGame();
         }
 
-        // Go back to game center - NO CHANGES
+        // Go back to game center
         function goBack() {
-            window.location.href = '/';
+            window.location.href = '{{ route('game.center') }}';
         }
 
         // Initialize game on load - NO CHANGES

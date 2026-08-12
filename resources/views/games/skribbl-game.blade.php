@@ -635,7 +635,7 @@
                 <button onclick="startLocalGame()" class="cyber-btn primary">
                     ⚡ INITIATE NEURAL LINK
                 </button>
-                <button onclick="window.location.href='/'" class="cyber-btn secondary">
+                <button onclick="window.location.href='{{ route('game.center') }}'" class="cyber-btn secondary">
                     ← TERMINAL ACCESS
                 </button>
             </div>
@@ -1042,7 +1042,7 @@
 
         // Go to terminal/home page
         function goToTerminal() {
-            window.location.href = '/';
+            window.location.href = '{{ route('game.center') }}';
         }
 
         // Canvas functions
