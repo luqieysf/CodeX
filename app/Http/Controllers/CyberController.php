@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\Team;
 use App\Models\CyberUser;
 use App\Models\CrewMember;
+use App\Models\Activity;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
@@ -101,8 +102,11 @@ class CyberController extends Controller
         
         // Calculate access level
         $accessLevel = $this->getAccessLevel($user->crewMember->role ?? 'unassigned');
-        
-        return view('dashboard', compact('user', 'accessLevel'));
+
+        $activities = Activity::where('team_id', $user->crewMember->team_id)
+            ->latest()->limit(8)->get();
+
+        return view('dashboard', compact('user', 'accessLevel', 'activities'));
     }
     
     public function testProfile()
@@ -211,15 +215,17 @@ class CyberController extends Controller
             'team_id' => 'nullable|exists:teams,id',
             'team_name' => 'nullable|required_if:role,leader|string|max:100',
             'team_tag' => 'nullable|required_if:role,leader|string|max:10|unique:teams,tag',
+            'team_motto' => 'nullable|string|max:255',
         ]);
-        
+
         $user = CyberUser::find($userId);
-        
+
         // Create team if leader
         if ($request->role === 'leader') {
             $team = Team::create([
                 'name' => $request->team_name,
                 'tag' => $request->team_tag,
+                'motto' => $request->team_motto,
                 'leader_id' => $user->id,
                 'status' => 'active'
             ]);
@@ -227,7 +233,7 @@ class CyberController extends Controller
         } else {
             $teamId = $request->team_id;
         }
-        
+
         // Create crew member
         CrewMember::create([
             'user_id' => $user->id,
@@ -236,6 +242,13 @@ class CyberController extends Controller
             'joined_at' => now(),
             'skills' => $this->getDefaultSkills($request->role)
         ]);
+
+        Activity::record(
+            $request->role === 'leader' ? 'team.created' : 'member.joined',
+            $request->role === 'leader'
+                ? 'formed crew '.$request->team_name.' ['.$request->team_tag.']'
+                : 'enlisted as '.$request->role
+        );
         
         // Return JSON for AJAX
         if ($request->ajax()) {

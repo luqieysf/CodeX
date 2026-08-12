@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Idea;
 use App\Models\Workspace;
+use App\Models\Activity;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
@@ -65,7 +66,10 @@ class IdeaForgeController extends Controller
             'votes' => 0,
         ]);
 
-        return redirect()->back()->with('success', 'Idea submitted successfully!');    }
+        Activity::record('idea.created', 'proposed “'.$request->title.'”');
+
+        return redirect()->back()->with('success', 'Idea submitted successfully!');
+    }
 
     /**
      * Vote / unvote an idea
@@ -96,6 +100,10 @@ class IdeaForgeController extends Controller
         }
 
         $idea->save();
+
+        if ($hasVoted) {
+            Activity::record('idea.voted', 'voted for “'.$idea->title.'”');
+        }
 
         return response()->json([
             'votes' => $idea->votes,

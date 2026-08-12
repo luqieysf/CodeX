@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Carbon\Carbon;
 use App\Models\Operation;
+use App\Models\Activity;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
@@ -69,7 +70,9 @@ class OpsBoardController extends Controller
             $validated['roles'] = [];
         }
 
-        Operation::create($validated);
+        $operation = Operation::create($validated);
+
+        Activity::record('ops.created', 'deployed operation “'.$operation->name.'”');
 
         return redirect()->route('ops-board')
             ->with('success', 'New mission deployed successfully.');
@@ -114,6 +117,8 @@ public function destroy(Operation $operation)  // Use route model binding
         $operation = Operation::findOrFail($id);
         $operation->status = $request->status;
         $operation->save();
+
+        Activity::record('ops.moved', 'moved “'.$operation->name.'” to '.$operation->status);
 
         return response()->json(['success' => true]);
     }

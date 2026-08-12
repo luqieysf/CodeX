@@ -6,6 +6,7 @@ use App\Http\Controllers\IdeaForgeController;
 use App\Http\Controllers\OpsBoardController;
 use App\Http\Controllers\DataVaultController;
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\TeamController;
 
 /*
 |--------------------------------------------------------------------------
@@ -31,6 +32,7 @@ Route::middleware('cyber.auth')->group(function () {
     Route::post('/assign-role', [CyberController::class, 'assignRole'])->name('assign.role');
     Route::get('/dashboard', [CyberController::class, 'dashboard'])->name('dashboard');
     Route::get('/profile/get', [CyberController::class, 'getProfile'])->name('profile.get');
+    Route::get('/team', [TeamController::class, 'index'])->name('team.index');
 
     // Idea Forge
     Route::get('/idea-forge', [IdeaForgeController::class, 'index'])->name('idea-forge.index');

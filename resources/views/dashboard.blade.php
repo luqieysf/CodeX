@@ -112,11 +112,13 @@
         </div>
 
         <div class="cx-panel">
-            <h2 style="font-size:1.05rem;color:var(--cx-cyan);margin-bottom:1rem">// ACTIVITY FEED</h2>
-            <div class="cx-empty">
-                &gt; No recent operations logged.<br>
-                <span style="opacity:.6">Live feed activates when the team starts moving.</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+                <h2 style="font-size:1.05rem;color:var(--cx-cyan)">// ACTIVITY FEED</h2>
+                @if (Route::has('team.index'))
+                    <a href="{{ route('team.index') }}" class="cx-heading-kicker" style="opacity:.7">VIEW ALL →</a>
+                @endif
             </div>
+            @include('partials.activity-feed', ['activities' => $activities ?? collect()])
         </div>
     </section>
 @endsection

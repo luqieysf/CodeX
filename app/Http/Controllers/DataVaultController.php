@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\File;
 use App\Models\Comment;
+use App\Models\Activity;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
@@ -47,6 +48,8 @@ class DataVaultController extends Controller
         $file->role = $operative?->crewMember?->role ?? 'operative';
 
         $file->save();
+
+        Activity::record('file.uploaded', 'uploaded '.$file->name);
 
         return redirect()->route('datavault.index')->with('success','File uploaded!');
     }

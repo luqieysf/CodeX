@@ -16,7 +16,7 @@
     <a href="{{ Route::has('dashboard') ? route('dashboard') : url('/') }}"
        class="cx-nav__brand cx-glitch" data-text="CODEX">CODEX</a>
 
-    @if (! empty($currentUser))
+    @if (! empty($currentUser) && $currentUser->crewMember)
         <button type="button" class="cx-nav__toggle" data-cx-nav-toggle
                 aria-label="Toggle navigation" aria-expanded="false">≡</button>
 

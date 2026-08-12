@@ -561,6 +561,30 @@ h1, h2, h3, h4, h5, h6 {
     margin-top: 0.25rem;
 }
 
+/* -------------------------------------------------------------- role select */
+.cx-role {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1rem;
+    border: 1px solid var(--cx-border-soft);
+    border-radius: 4px;
+    background: rgba(5, 6, 10, 0.4);
+    cursor: pointer;
+    transition: all var(--cx-base);
+    text-align: center;
+}
+.cx-role input { position: absolute; opacity: 0; pointer-events: none; }
+.cx-role:hover { border-color: var(--cx-cyan); background: rgba(0, 240, 255, 0.05); }
+.cx-role.is-selected {
+    border-color: var(--cx-cyan);
+    background: rgba(0, 240, 255, 0.1);
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.3);
+}
+.cx-role__icon { font-size: 1.7rem; }
+.cx-role__name { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.9rem; letter-spacing: 0.04em; }
+.cx-role__desc { font-size: 0.72rem; color: var(--cx-text-muted); }
+
 /* ------------------------------------------------------------- vote button */
 .cx-vote {
     width: 46px;
