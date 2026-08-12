@@ -22,24 +22,28 @@
 
 /* ------------------------------------------------------------------ tokens */
 :root {
-    /* neon palette */
-    --cx-cyan: #00f0ff;
-    --cx-magenta: #ff2e97;
-    --cx-green: #00ff9c;
+    /* neon palette — bolder, multi-hue */
+    --cx-cyan: #12e8ff;
+    --cx-magenta: #ff2bd6;
+    --cx-violet: #9d4bff;
+    --cx-green: #25ff8f;
     --cx-purple: #b26bff;
-    --cx-amber: #ffb020;
-    --cx-red: #ff003c;
+    --cx-amber: #ffc231;
+    --cx-red: #ff2e5b;
 
-    /* surfaces */
-    --cx-void: #05060a;
-    --cx-panel: #0c0f18;
-    --cx-elevated: #141a28;
-    --cx-text: #e6f6ff;
-    --cx-text-muted: #7d8bab;
+    /* surfaces — deep violet-black */
+    --cx-void: #08050f;
+    --cx-panel: #150c28;
+    --cx-elevated: #1e1240;
+    --cx-text: #f1ecff;
+    --cx-text-muted: #a394cc;
 
     /* derived */
-    --cx-border-glow: rgba(0, 240, 255, 0.25);
-    --cx-border-soft: rgba(125, 139, 171, 0.22);
+    --cx-border-glow: rgba(157, 75, 255, 0.34);
+    --cx-border-soft: rgba(163, 148, 204, 0.2);
+
+    /* signature multi-hue gradient */
+    --cx-grad: linear-gradient(120deg, var(--cx-cyan), var(--cx-violet) 52%, var(--cx-magenta));
 
     /* motion */
     --cx-fast: 0.15s ease;
@@ -87,14 +91,26 @@ h1, h2, h3, h4, h5, h6 {
     position: relative;
     background-color: var(--cx-void);
     background-image:
-        radial-gradient(circle at 15% 20%, rgba(0, 240, 255, 0.08), transparent 45%),
-        radial-gradient(circle at 85% 15%, rgba(255, 46, 151, 0.07), transparent 40%),
-        radial-gradient(circle at 50% 100%, rgba(178, 107, 255, 0.06), transparent 55%),
-        linear-gradient(rgba(0, 240, 255, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 240, 255, 0.045) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 60px 60px, 60px 60px;
+        linear-gradient(rgba(157, 75, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(18, 232, 255, 0.05) 1px, transparent 1px);
+    background-size: 54px 54px, 54px 54px;
     background-attachment: fixed;
-    animation: cx-grid-pan 12s linear infinite;
+    animation: cx-grid-pan 10s linear infinite;
+}
+
+/* Animated aurora — big blurred moving neon blobs behind everything. */
+.cx-aurora {
+    position: fixed;
+    inset: -20%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(38% 44% at 18% 22%, rgba(18, 232, 255, 0.22), transparent 70%),
+        radial-gradient(40% 46% at 82% 18%, rgba(255, 43, 214, 0.20), transparent 70%),
+        radial-gradient(50% 52% at 50% 96%, rgba(157, 75, 255, 0.22), transparent 72%),
+        radial-gradient(30% 36% at 70% 60%, rgba(37, 255, 143, 0.12), transparent 70%);
+    filter: blur(28px) saturate(1.3);
+    animation: cx-aurora 18s ease-in-out infinite alternate;
 }
 
 /* CRT scanline overlay — a fixed, non-interactive layer */
@@ -107,10 +123,9 @@ h1, h2, h3, h4, h5, h6 {
         to bottom,
         rgba(0, 0, 0, 0) 0,
         rgba(0, 0, 0, 0) 2px,
-        rgba(0, 0, 0, 0.14) 3px
+        rgba(120, 60, 200, 0.08) 3px
     );
-    mix-blend-mode: multiply;
-    opacity: 0.5;
+    opacity: 0.6;
 }
 
 /* ------------------------------------------------------------------- panel */
@@ -132,8 +147,9 @@ h1, h2, h3, h4, h5, h6 {
     position: absolute;
     top: -1px; left: 14px; right: 14px;
     height: 2px;
-    background: linear-gradient(90deg, transparent, var(--cx-cyan), transparent);
-    opacity: 0.8;
+    background: linear-gradient(90deg, transparent, var(--cx-cyan), var(--cx-violet), var(--cx-magenta), transparent);
+    background-size: 200% auto;
+    animation: cx-sheen 3.5s linear infinite;
 }
 .cx-panel--magenta { border-color: rgba(255, 46, 151, 0.3); }
 .cx-panel--magenta::before { background: linear-gradient(90deg, transparent, var(--cx-magenta), transparent); }
@@ -185,12 +201,15 @@ h1, h2, h3, h4, h5, h6 {
 .cx-btn:hover::after { left: 130%; }
 
 .cx-btn--primary {
-    background: linear-gradient(135deg, rgba(0, 240, 255, 0.9), rgba(0, 200, 255, 0.7));
-    color: var(--cx-void);
-    border-color: var(--cx-cyan);
+    background: linear-gradient(120deg, var(--cx-cyan), var(--cx-violet) 55%, var(--cx-magenta));
+    background-size: 200% auto;
+    color: #fff;
+    border-color: transparent;
     font-weight: 700;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+    animation: cx-sheen 4s linear infinite;
 }
-.cx-btn--primary:hover { box-shadow: 0 0 24px rgba(0, 240, 255, 0.6); }
+.cx-btn--primary:hover { box-shadow: 0 0 26px rgba(157, 75, 255, 0.7); filter: brightness(1.1); }
 
 .cx-btn--ghost {
     background: transparent;
@@ -297,8 +316,13 @@ h1, h2, h3, h4, h5, h6 {
     font-weight: 900;
     font-size: 1.25rem;
     letter-spacing: 0.22em;
-    color: var(--cx-cyan);
-    text-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
+    background: var(--cx-grad);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: cx-sheen 4s linear infinite;
+    filter: drop-shadow(0 0 10px rgba(157, 75, 255, 0.55));
 }
 .cx-nav__links {
     display: flex;
@@ -691,13 +715,94 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 4px;
 }
 
+/* ------------------------------------------------------- command palette */
+.cx-cmdk {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 14vh;
+    background: rgba(6, 3, 12, 0.72);
+    backdrop-filter: blur(6px);
+}
+.cx-cmdk.is-open { display: flex; }
+.cx-cmdk__box {
+    width: min(560px, 92vw);
+    background: linear-gradient(180deg, rgba(30, 18, 64, 0.96), rgba(21, 12, 40, 0.98));
+    border: 1px solid var(--cx-border-glow);
+    border-radius: 8px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 40px rgba(157, 75, 255, 0.3);
+    overflow: hidden;
+}
+.cx-cmdk__input {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--cx-border-soft);
+    color: var(--cx-text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    padding: 1rem 1.15rem;
+    outline: none;
+}
+.cx-cmdk__list { max-height: 44vh; overflow-y: auto; padding: 0.4rem; }
+.cx-cmdk__item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--cx-text-muted);
+}
+.cx-cmdk__item .k { font-size: 1.15rem; }
+.cx-cmdk__item.is-active,
+.cx-cmdk__item:hover { background: rgba(157, 75, 255, 0.18); color: var(--cx-text); }
+.cx-kbd {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    padding: 0.12rem 0.4rem;
+    border: 1px solid var(--cx-border-soft);
+    border-radius: 4px;
+    color: var(--cx-text-muted);
+}
+.cx-iconbtn {
+    background: transparent;
+    border: 1px solid var(--cx-border-soft);
+    border-radius: 4px;
+    color: var(--cx-text-muted);
+    padding: 0.4rem 0.55rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    line-height: 1;
+    transition: all var(--cx-fast);
+}
+.cx-iconbtn:hover { color: var(--cx-cyan); border-color: var(--cx-cyan); box-shadow: 0 0 12px rgba(18, 232, 255, 0.35); }
+
 /* Tailwind utilities come LAST so they win over the component classes above */
 @tailwind utilities;
 
 /* ----------------------------------------------------------------- keyframes */
 @keyframes cx-grid-pan {
-    0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
-    100% { background-position: 0 0, 0 0, 0 0, 60px 60px, 60px 60px; }
+    0% { background-position: 0 0, 0 0; }
+    100% { background-position: 54px 54px, 54px 54px; }
+}
+@keyframes cx-aurora {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(3%, -2%) scale(1.12); }
+    100% { transform: translate(-3%, 2%) scale(1.05); }
+}
+@keyframes cx-pulse-glow {
+    0%, 100% { box-shadow: 0 0 0 1px var(--cx-border-glow), 0 0 18px rgba(157, 75, 255, 0.25); }
+    50%      { box-shadow: 0 0 0 1px var(--cx-border-glow), 0 0 30px rgba(255, 43, 214, 0.4); }
+}
+@keyframes cx-sheen {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
 }
 @keyframes cx-flicker {
     0%,19%,21%,23%,25%,54%,56%,100% { opacity: 1; }

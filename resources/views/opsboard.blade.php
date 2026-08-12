@@ -65,9 +65,10 @@
                                 </div>
                             @endif
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.5rem">
-                                <span class="cx-mission__meta {{ $overdue ? 'cx-mission__overdue' : '' }}">
+                                <span class="cx-mission__meta {{ $overdue ? 'cx-mission__overdue' : '' }}"
+                                      @if ($op->deadline) data-deadline="{{ $op->deadline->toIso8601String() }}" @endif>
                                     @if ($op->deadline)
-                                        {{ $overdue ? '⚠ ' : '⏱ ' }}{{ $op->deadline->format('M d, H:i') }}
+                                        {{ $overdue ? '⚠ ' : '⏱ ' }}<span data-countdown>{{ $op->deadline->format('M d, H:i') }}</span>
                                     @else
                                         ⏱ no deadline
                                     @endif
@@ -246,6 +247,27 @@
             col.querySelector('[data-col-count]').textContent = col.querySelectorAll('.cx-mission').length;
         });
     }
+
+    // Live deadline countdowns
+    function fmtCountdown(target) {
+        const diff = target - Date.now();
+        const abs = Math.abs(diff);
+        const d = Math.floor(abs / 86400000);
+        const h = Math.floor((abs % 86400000) / 3600000);
+        const m = Math.floor((abs % 3600000) / 60000);
+        const parts = d ? `${d}d ${h}h` : (h ? `${h}h ${m}m` : `${m}m`);
+        return diff < 0 ? `⚠ OVERDUE ${parts}` : `⏱ in ${parts}`;
+    }
+    function tickCountdowns() {
+        document.querySelectorAll('[data-deadline]').forEach((el) => {
+            const t = new Date(el.dataset.deadline).getTime();
+            const cd = el.querySelector('[data-countdown]');
+            if (cd) cd.textContent = fmtCountdown(t).replace(/^[⚠⏱]\s/, '');
+            el.classList.toggle('cx-mission__overdue', t < Date.now());
+        });
+    }
+    tickCountdowns();
+    setInterval(tickCountdowns, 30000);
 })();
 </script>
 @endpush

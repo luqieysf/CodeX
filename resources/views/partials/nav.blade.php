@@ -31,6 +31,8 @@
             @endforeach
         </div>
 
+        <button type="button" class="cx-iconbtn" data-cx-cmdk title="Command palette (Ctrl/⌘ K)" aria-label="Command palette">⌘K</button>
+        <button type="button" class="cx-iconbtn" data-cx-mute title="Toggle sound" aria-label="Toggle sound">🔊</button>
         @include('partials.user-chip')
     @else
         <span style="flex:1"></span>
