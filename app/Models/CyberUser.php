@@ -19,15 +19,4 @@ class CyberUser extends Model
     {
         return $this->hasOne(CrewMember::class, 'user_id');
     }
-
-    public function neuralImprint()
-    {
-        return $this->belongsTo(NeuralImprint::class);
-    }
-
-    // app/Models/NeuralImprint.php
-    public function cyberUser()
-    {
-        return $this->hasOne(CyberUser::class);
-    }
 }
