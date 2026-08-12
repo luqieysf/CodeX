@@ -592,6 +592,65 @@ h1, h2, h3, h4, h5, h6 {
     margin-top: 0.3rem;
 }
 
+/* ------------------------------------------------------------------ kanban */
+.cx-kanban {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(240px, 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+.cx-col {
+    background: rgba(8, 10, 16, 0.5);
+    border: 1px solid var(--cx-border-soft);
+    border-radius: 4px;
+    padding: 0.85rem;
+    min-height: 140px;
+    transition: border-color var(--cx-fast), background var(--cx-fast);
+}
+.cx-col.is-drop {
+    border-color: var(--cx-cyan);
+    background: rgba(0, 240, 255, 0.06);
+}
+.cx-col__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Share Tech Mono', ui-monospace, monospace;
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cx-text-muted);
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.6rem;
+    border-bottom: 1px solid var(--cx-border-soft);
+}
+.cx-col__count {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--cx-cyan);
+}
+.cx-mission {
+    background: linear-gradient(180deg, rgba(20, 26, 40, 0.9), rgba(12, 15, 24, 0.95));
+    border: 1px solid var(--cx-border-soft);
+    border-left: 3px solid var(--cx-cyan);
+    border-radius: 4px;
+    padding: 0.85rem;
+    margin-bottom: 0.7rem;
+    cursor: grab;
+    transition: transform var(--cx-fast), box-shadow var(--cx-fast);
+}
+.cx-mission:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); transform: translateY(-1px); }
+.cx-mission.is-dragging { opacity: 0.4; }
+.cx-mission--low { border-left-color: var(--cx-green); }
+.cx-mission--medium { border-left-color: var(--cx-amber); }
+.cx-mission--critical { border-left-color: var(--cx-red); }
+.cx-mission__name { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.95rem; }
+.cx-mission__meta {
+    font-family: 'Share Tech Mono', ui-monospace, monospace;
+    font-size: 0.66rem;
+    color: var(--cx-text-muted);
+}
+.cx-mission__overdue { color: var(--cx-red); }
+
 /* --------------------------------------------------------------- empty state */
 .cx-empty {
     text-align: center;

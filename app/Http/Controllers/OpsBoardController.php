@@ -72,11 +72,7 @@ class OpsBoardController extends Controller
         Operation::create($validated);
 
         return redirect()->route('ops-board')
-            ->with('swal', [
-                'icon' => 'success',
-                'title' => 'Mission Added!',
-                'text' => 'New mission has been created successfully.'
-            ]);
+            ->with('success', 'New mission deployed successfully.');
     }
 
 
