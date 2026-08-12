@@ -1,0 +1,961 @@
+/* Cyberpunk DataVault CSS */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --neon-pink: #ff00ff;
+    --neon-cyan: #00ffff;
+    --neon-green: #00ff00;
+    --neon-yellow: #ffff00;
+    --neon-red: #ff0000;
+    --neon-blue: #00b3ff;
+    --neon-purple: #9d00ff;
+    --dark-bg: #0a0a0a;
+    --card-bg: #111111;
+    --grid-color: rgba(0, 255, 255, 0.1);
+    --text-primary: #ffffff;
+    --text-secondary: #cccccc;
+}
+
+body {
+    font-family: 'Exo 2', sans-serif;
+    background-color: var(--dark-bg);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    min-height: 100vh;
+    position: relative;
+}
+
+/* Background Effects */
+.matrix-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #000428 0%, #004e92 100%);
+    opacity: 0.3;
+    z-index: -3;
+}
+
+.cyber-grid {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image:
+        linear-gradient(var(--grid-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 50px 50px;
+    z-index: -2;
+    opacity: 0.2;
+}
+
+.scanlines {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        to bottom,
+        transparent 50%,
+        rgba(0, 0, 0, 0.5) 50%
+    );
+    background-size: 100% 4px;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.1;
+}
+
+.particles-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    animation: float linear infinite;
+}
+
+@keyframes float {
+    0% {
+        transform: translateY(0) translateX(0);
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    90% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-100vh) translateX(calc(-50vw + 100px));
+        opacity: 0;
+    }
+}
+
+/* Main Container */
+.cyber-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Upload Page Container */
+.upload-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px 20px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Section Headers */
+.neon-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.5rem;
+    font-weight: 900;
+    margin-bottom: 15px;
+    text-align: center;
+    background: linear-gradient(45deg, var(--neon-cyan), var(--neon-pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+}
+
+.section-subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--neon-green);
+    font-size: 1.1rem;
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+/* Upload Card */
+.upload-card {
+    background: rgba(20, 20, 30, 0.8);
+    border-radius: 20px;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    margin-bottom: 40px;
+    box-shadow: 0 0 30px rgba(0, 255, 255, 0.1);
+}
+
+.upload-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan), var(--neon-pink));
+    filter: blur(2px);
+}
+
+.upload-icon {
+    text-align: center;
+    font-size: 4rem;
+    margin-bottom: 20px;
+    color: var(--neon-cyan);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        text-shadow: 0 0 10px var(--neon-cyan);
+    }
+    50% {
+        transform: scale(1.1);
+        text-shadow: 0 0 20px var(--neon-cyan);
+    }
+}
+
+/* File Input Styling */
+.file-label {
+    display: inline-block;
+    background: rgba(0, 0, 0, 0.5);
+    color: var(--neon-cyan);
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: 2px solid rgba(0, 255, 255, 0.3);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 15px;
+}
+
+.file-label:hover {
+    background: rgba(0, 255, 255, 0.1);
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+}
+
+.file-name {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--neon-green);
+    font-size: 1rem;
+    margin-bottom: 20px;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 6px;
+    border-left: 3px solid var(--neon-green);
+}
+
+/* Textarea Styling */
+textarea {
+    width: 100%;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 1rem;
+    resize: vertical;
+    transition: all 0.3s ease;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+}
+
+/* Progress Bar */
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: rgba(0, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+.progress {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan));
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+/* Upload Button */
+.upload-btn {
+    background: linear-gradient(135deg, var(--neon-pink), var(--neon-cyan));
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 8px;
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px auto;
+    transition: all 0.3s ease;
+}
+
+.upload-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px rgba(255, 0, 255, 0.4);
+}
+
+/* Upload Tips */
+.upload-tips {
+    background: rgba(20, 20, 30, 0.9);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 0, 0.2);
+    margin-top: 30px;
+}
+
+.upload-tips p {
+    color: var(--neon-yellow);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    margin-bottom: 10px;
+}
+
+.upload-tips ul {
+    list-style: none;
+    padding-left: 20px;
+}
+
+.upload-tips li {
+    color: var(--text-secondary);
+    font-family: 'Exo 2', sans-serif;
+    margin-bottom: 5px;
+    position: relative;
+}
+
+.upload-tips li:before {
+    content: '▸';
+    color: var(--neon-yellow);
+    position: absolute;
+    left: -15px;
+}
+
+/* Search Input */
+.input-cyber {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px 20px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 1rem;
+    margin: 0 auto 30px;
+    display: block;
+    transition: all 0.3s ease;
+}
+
+.input-cyber:focus {
+    outline: none;
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+}
+
+.input-cyber::placeholder {
+    color: var(--text-secondary);
+    font-family: 'Share Tech Mono', monospace;
+}
+
+/* Recent Files Grid */
+.recent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.recent-file-card {
+    background: rgba(20, 20, 30, 0.8);
+    border-radius: 15px;
+    padding: 25px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.recent-file-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan));
+    filter: blur(1px);
+}
+
+.recent-file-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--neon-cyan);
+    box-shadow: 0 5px 20px rgba(0, 255, 255, 0.2);
+}
+
+.role-badge {
+    display: inline-block;
+    background: var(--neon-pink);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    font-family: 'Share Tech Mono', monospace;
+    margin-bottom: 15px;
+}
+
+.recent-file-card p {
+    color: var(--text-primary);
+    font-family: 'Exo 2', sans-serif;
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+}
+
+.recent-file-card p:last-child {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.file-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.download-btn {
+    background: rgba(0, 255, 0, 0.1);
+    color: var(--neon-green);
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    border: 1px solid var(--neon-green);
+    transition: all 0.3s ease;
+}
+
+.download-btn:hover {
+    background: rgba(0, 255, 0, 0.2);
+    box-shadow: 0 0 10px var(--neon-green);
+}
+
+/* Quote Box */
+#quoteBox {
+    background: rgba(20, 20, 30, 0.9);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 0, 255, 0.2);
+    text-align: center;
+    margin: 30px 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--neon-pink);
+    animation: pulse-glow 3s infinite;
+}
+
+@keyframes pulse-glow {
+    0%, 100% {
+        box-shadow: 0 0 10px rgba(255, 0, 255, 0.2);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(255, 0, 255, 0.4);
+    }
+}
+
+/* Back Button */
+.back-btn-cyber {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0, 0, 0, 0.5);
+    color: var(--neon-cyan);
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 600;
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    transition: all 0.3s ease;
+    margin-top: 20px;
+}
+
+.back-btn-cyber:hover {
+    background: rgba(0, 255, 255, 0.1);
+    border-color: var(--neon-cyan);
+    transform: translateX(-5px);
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+}
+
+/* Files Grid */
+.feed {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 30px;
+    margin-top: 40px;
+}
+
+.file-card {
+    background: rgba(20, 20, 30, 0.8);
+    border-radius: 20px;
+    padding: 25px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+    min-height: 450px;
+    display: flex;
+    flex-direction: column;
+}
+
+.file-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan));
+    filter: blur(1px);
+}
+
+.file-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--neon-cyan);
+    box-shadow: 0 5px 20px rgba(0, 255, 255, 0.2);
+}
+
+.file-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.file-header p {
+    color: var(--text-secondary);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+}
+
+.file-preview {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.file-preview img,
+.file-preview video,
+.file-preview audio {
+    max-width: 100%;
+    max-height: 200px;
+    object-fit: contain;
+}
+
+.file-description {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 3px solid var(--neon-cyan);
+    margin-bottom: 20px;
+    color: var(--text-secondary);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.9rem;
+}
+
+.file-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.cyber-btn {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.5);
+    color: var(--neon-cyan);
+    padding: 10px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.cyber-btn:hover {
+    background: rgba(0, 255, 255, 0.1);
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+}
+
+/* Delete Button */
+.cyber-btn[type="submit"] {
+    background: rgba(255, 0, 0, 0.1);
+    color: var(--neon-red);
+    border-color: var(--neon-red);
+}
+
+.cyber-btn[type="submit"]:hover {
+    background: rgba(255, 0, 0, 0.2);
+    box-shadow: 0 0 10px var(--neon-red);
+}
+
+/* Comments Section */
+.comments-section {
+    margin-top: 20px;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 20px;
+    border-radius: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.comments-section p {
+    color: var(--text-primary);
+    font-family: 'Exo 2', sans-serif;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.comments-section strong {
+    color: var(--neon-yellow);
+}
+
+.add-comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.add-comment-form input {
+    padding: 10px 15px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.9rem;
+}
+
+.add-comment-form input:focus {
+    outline: none;
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+}
+
+.add-comment-form input::placeholder {
+    color: var(--text-secondary);
+    font-family: 'Share Tech Mono', monospace;
+}
+
+.btn-cyber {
+    background: linear-gradient(135deg, var(--neon-pink), var(--neon-cyan));
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    align-self: flex-start;
+}
+
+.btn-cyber:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 0, 255, 0.3);
+}
+
+/* Role-specific border colors */
+.file-card.leader,
+.recent-file-card.leader {
+    border-color: rgba(255, 0, 200, 0.3);
+}
+
+.file-card.leader::before,
+.recent-file-card.leader::before {
+    background: linear-gradient(90deg, #ff00c8, var(--neon-pink));
+}
+
+.file-card.strategist,
+.recent-file-card.strategist {
+    border-color: rgba(0, 179, 255, 0.3);
+}
+
+.file-card.strategist::before,
+.recent-file-card.strategist::before {
+    background: linear-gradient(90deg, #00b3ff, var(--neon-cyan));
+}
+
+.file-card.scout,
+.recent-file-card.scout {
+    border-color: rgba(255, 179, 0, 0.3);
+}
+
+.file-card.scout::before,
+.recent-file-card.scout::before {
+    background: linear-gradient(90deg, #ffb300, var(--neon-yellow));
+}
+
+.file-card.hacker,
+.recent-file-card.hacker {
+    border-color: rgba(0, 255, 65, 0.3);
+}
+
+.file-card.hacker::before,
+.recent-file-card.hacker::before {
+    background: linear-gradient(90deg, #00ff41, var(--neon-green));
+}
+
+.file-card.enforcer,
+.recent-file-card.enforcer {
+    border-color: rgba(255, 0, 60, 0.3);
+}
+
+.file-card.enforcer::before,
+.recent-file-card.enforcer::before {
+    background: linear-gradient(90deg, #ff003c, var(--neon-red));
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .recent-grid,
+    .feed {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .cyber-nav {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .upload-card {
+        padding: 25px;
+    }
+
+    .neon-title {
+        font-size: 2rem;
+    }
+
+    .recent-grid,
+    .feed {
+        grid-template-columns: 1fr;
+    }
+
+    .file-actions {
+        flex-direction: column;
+    }
+
+    .upload-btn,
+    .cyber-btn {
+        width: 100%;
+    }
+}
+
+/* Typewriter Animation */
+@keyframes typewriter {
+    from { width: 0; }
+    to { width: 100%; }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(10, 10, 10, 0.8);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(var(--neon-pink), var(--neon-cyan));
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(var(--neon-cyan), var(--neon-pink));
+}
+
+/* Audio Player */
+.cyber-audio-player {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 1000;
+}
+
+.audio-toggle {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, var(--neon-pink), var(--neon-cyan));
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
+}
+
+.audio-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 30px rgba(0, 255, 255, 0.7);
+}
+
+.audio-toggle.playing {
+    animation: pulse-glow-audio 2s infinite;
+}
+
+@keyframes pulse-glow-audio {
+    0%, 100% {
+        box-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
+    }
+    50% {
+        box-shadow: 0 0 30px rgba(0, 255, 255, 0.8);
+    }
+}
+
+/* Preview Styles */
+#previewContainer {
+    margin: 20px 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+#previewContainer img,
+#previewContainer iframe,
+#previewContainer audio {
+    width: 100%;
+    display: block;
+}
+
+#descriptionPreview {
+    color: var(--neon-green);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 6px;
+    margin-top: 10px;
+    border-left: 3px solid var(--neon-green);
+}
+
+/* Drop Area Effects */
+#dropArea {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+#dropArea.drag-over {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 30px rgba(0, 255, 255, 0.4);
+    background: rgba(0, 255, 255, 0.05);
+}
+
+#dropArea.drag-over::after {
+    content: 'DROP FILES HERE';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--neon-cyan);
+    font-family: 'Orbitron', monospace;
+    font-size: 1.5rem;
+    text-shadow: 0 0 10px var(--neon-cyan);
+    z-index: 2;
+}
+
+/* Add these styles to your existing datavault.css */
+
+/* Quote Box */
+.quote-box {
+    background: rgba(20, 20, 30, 0.9);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 0, 255, 0.2);
+    text-align: center;
+    margin: 30px 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--neon-pink);
+    animation: pulse-glow 3s infinite;
+}
+
+/* Upload Button Container */
+.upload-btn-container {
+    text-align: center;
+    margin: 30px 0;
+}
+
+/* Delete button specific */
+.delete-btn {
+    background: rgba(255, 0, 0, 0.1);
+    color: var(--neon-red);
+    border-color: var(--neon-red);
+}
+
+.delete-btn:hover {
+    background: rgba(255, 0, 0, 0.2);
+    box-shadow: 0 0 10px var(--neon-red);
+}
+
+/* Form buttons */
+.upload-btn span,
+.cyber-btn span {
+    margin-right: 8px;
+}
+
+/* Preview container adjustments */
+#previewContainer img,
+#previewContainer iframe,
+#previewContainer audio,
+#previewContainer video {
+    width: 100%;
+    max-height: 300px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* File card text */
+.recent-file-card p {
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+/* Role-specific colors - ensure these are in your CSS */
+.recent-file-card.leader .role-badge {
+    background: linear-gradient(135deg, #ff00c8, var(--neon-pink));
+}
+
+.recent-file-card.strategist .role-badge {
+    background: linear-gradient(135deg, #00b3ff, var(--neon-cyan));
+}
+
+.recent-file-card.scout .role-badge {
+    background: linear-gradient(135deg, #ffb300, var(--neon-yellow));
+}
+
+.recent-file-card.hacker .role-badge {
+    background: linear-gradient(135deg, #00ff41, var(--neon-green));
+}
+
+.recent-file-card.enforcer .role-badge {
+    background: linear-gradient(135deg, #ff003c, var(--neon-red));
+}
+
+/* Responsive fixes */
+@media (max-width: 768px) {
+    .file-card {
+        min-height: auto;
+    }
+    
+    .file-actions {
+        flex-direction: row;
+    }
+    
+    .cyber-btn {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+    }
+}
+
