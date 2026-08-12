@@ -561,6 +561,37 @@ h1, h2, h3, h4, h5, h6 {
     margin-top: 0.25rem;
 }
 
+/* ------------------------------------------------------------- vote button */
+.cx-vote {
+    width: 46px;
+    height: 46px;
+    border-radius: 6px;
+    border: 1px solid var(--cx-border-soft);
+    background: rgba(0, 240, 255, 0.05);
+    color: var(--cx-cyan);
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all var(--cx-base);
+}
+.cx-vote:hover:not(:disabled) {
+    border-color: var(--cx-cyan);
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.4);
+    transform: translateY(-2px);
+}
+.cx-vote.is-voted {
+    background: var(--cx-cyan);
+    color: var(--cx-void);
+    border-color: var(--cx-cyan);
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.5);
+}
+.cx-vote:disabled { opacity: 0.4; cursor: not-allowed; }
+.cx-vote__count {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin-top: 0.3rem;
+}
+
 /* --------------------------------------------------------------- empty state */
 .cx-empty {
     text-align: center;

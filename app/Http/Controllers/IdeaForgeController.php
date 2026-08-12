@@ -39,7 +39,7 @@ class IdeaForgeController extends Controller
         $winner = $workspace->ideas()->where('is_winner', true)->first();
         $tiedIdeas = $workspace->ideas()->where('is_tied', true)->get();
 
-        return view('layouts.idea-forge', compact('workspace', 'ideas', 'winner', 'tiedIdeas'));
+        return view('idea-forge', compact('workspace', 'ideas', 'winner', 'tiedIdeas'));
     }
 
     /**
