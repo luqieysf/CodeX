@@ -17,6 +17,9 @@ Route::get('/dashboard', [CyberController::class, 'dashboard'])->name('dashboard
 Route::get('/profile/get', [CyberController::class, 'getProfile'])
     ->name('profile.get');
 
+// Design-system component gallery (verification surface for the UI upgrade).
+Route::get('/styleguide', fn () => view('styleguide'))->name('styleguide');
+
     Route::get('/idea-forge', [IdeaForgeController::class, 'index'])
     ->name('idea-forge.index');
 

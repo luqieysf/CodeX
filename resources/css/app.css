@@ -438,7 +438,7 @@ h1, h2, h3, h4, h5, h6 {
 .cx-glitch {
     position: relative;
     display: inline-block;
-    color: var(--cx-text);
+    color: inherit;
 }
 .cx-glitch::before,
 .cx-glitch::after {
