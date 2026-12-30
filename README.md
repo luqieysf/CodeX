@@ -4,6 +4,8 @@
 
 Teams plan missions, vote on ideas, share files and play games together. When someone changes something, everyone else sees it straight away. Built with Laravel 13, WebSockets and MySQL.
 
+It began as a group hangout app that five of us built at CodeDayKL in December 2025, where I made the games, the task page and the file uploads. This is a rebuilt version from December 2026.
+
 ![The missions board with four columns: To do, In progress, Done and Cancelled](docs/missions.png)
 
 ## What it does
