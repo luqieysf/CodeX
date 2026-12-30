@@ -2,17 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Comment extends Model
 {
-    use HasFactory;
+    use BelongsToTeam;
 
-    protected $fillable = ['file_id','user_name','comment'];
-
-    public function file()
-    {
-        return $this->belongsTo(File::class);
-    }
+    protected $fillable = ['team_id', 'user_id', 'body'];
 }

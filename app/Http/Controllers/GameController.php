@@ -2,78 +2,54 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\GameScore;
+use App\Support\Live;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
 
 class GameController extends Controller
 {
-    /** Game keys → display labels. */
-    public const GAMES = [
-        'memory'    => 'Memory Matrix',
-        'skribbl'   => 'Neural Draw',
-        'codenames' => 'Code Breaker',
-    ];
+    /** The highest score each game can really give. Drawing scores are counted by the server. */
+    private const MOST = ['memory' => 100, 'code' => 10];
 
-    public function center()
+    public function index()
     {
-        $leaderboards = [];
-        foreach (array_keys(self::GAMES) as $key) {
-            $leaderboards[$key] = $this->topScores($key);
-        }
+        $team = $this->me()->team;
 
-        return view('game-center', compact('leaderboards'));
+        return view('games.index', [
+            'boards' => ['draw' => $team->leaderboard('draw'), 'memory' => $team->leaderboard('memory'), 'code' => $team->leaderboard('code')],
+            'live' => $team->drawGames()->current()->first(),
+        ]);
     }
 
     public function memory()
     {
-        return view('games.memory-game', ['leaderboard' => $this->topScores('memory')]);
+        return view('games.memory', ['members' => $this->others()]);
     }
 
-    public function skribbl()
+    public function code()
     {
-        return view('games.skribbl-game');
+        return view('games.code', ['members' => $this->others()]);
     }
 
-    public function codenames()
-    {
-        return view('games.codenames-game');
-    }
-
-    /** Record a score for the authenticated operative. */
-    public function storeScore(Request $request)
+    public function score(Request $request)
     {
         $data = $request->validate([
-            'game' => 'required|string|in:'.implode(',', array_keys(self::GAMES)),
-            'score' => 'required|integer|min:0',
-            'meta' => 'nullable|array',
+            'game' => 'required|in:memory,code',
+            'scores' => 'required|array|min:1|max:2',
+            'scores.*.player' => ['required', 'integer', 'distinct', $this->teammate()],
+            'scores.*.score' => ['required', 'integer', 'min:0', 'max:'.(self::MOST[$request->input('game')] ?? 0)],
         ]);
+        // Someone can only save a game that they played in.
+        abort_unless(collect($data['scores'])->contains('player', $this->me()->id), 422);
+        foreach ($data['scores'] as $row) {
+            $this->me()->team->scores()->create(['user_id' => $row['player'], 'game' => $data['game'], 'score' => $row['score']]);
+        }
+        Live::changed($this->me(), 'games');
 
-        GameScore::create([
-            'game' => $data['game'],
-            'cyber_user_id' => session('cyber_user_id'),
-            'score' => $data['score'],
-            'meta' => $data['meta'] ?? null,
-            'played_at' => now(),
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'leaderboard' => $this->topScores($data['game']),
-        ]);
+        return ['saved' => true];
     }
 
-    private function topScores(string $game, int $limit = 5)
+    private function others()
     {
-        return GameScore::with('user')
-            ->where('game', $game)
-            ->orderByDesc('score')
-            ->orderBy('played_at')
-            ->limit($limit)
-            ->get()
-            ->map(fn ($s) => [
-                'handle' => optional($s->user)->cyber_nickname ?? 'anon',
-                'score' => $s->score,
-            ]);
+        return $this->me()->team->members->where('id', '!=', $this->me()->id);
     }
 }

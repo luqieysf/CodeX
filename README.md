@@ -1,137 +1,119 @@
-# CodeX — Cyberpunk Team Collaboration Platform
+# CodeX, a neon workspace for small teams
 
-A neon, cyberpunk-themed collaboration hub for crews: authenticate as an operative,
-join a team, pitch and vote on ideas, run missions on a kanban board, share files,
-and blow off steam in the game center — all wrapped in one cohesive design system.
+[![Tests](https://github.com/luqieysf/CodeX/actions/workflows/test.yml/badge.svg)](https://github.com/luqieysf/CodeX/actions/workflows/test.yml)
 
-Built with **Laravel 10 · PHP 8.2 · MySQL · Blade · Tailwind + Vite**.
+Teams plan missions, vote on ideas, share files and play games together. When someone changes something, everyone else sees it straight away. Built with Laravel 13, WebSockets and MySQL.
 
----
+![The missions board with four columns: To do, In progress, Done and Cancelled](docs/missions.png)
 
-## Features
+## What it does
 
-| Module | What it does |
-|--------|--------------|
-| **Neural Auth** | Register/login with a **hashed passkey**; middleware-gated operative routes |
-| **Team Assign** | Pick a role (leader / hacker / strategist / enforcer / scout / fixer), create or join a crew |
-| **Dashboard** | Operative HUD — access level, squad stats (count-up), quick launch, activity feed |
-| **Idea Forge** | Submit ideas, live vote, end / reopen voting, auto-pick the winner |
-| **Ops Board** | Mission **kanban** with **drag-and-drop** status, threat levels, live deadline countdowns |
-| **Data Vault** | Upload files (drag-drop), previews, versions, live comments |
-| **Team** | Crew roster with online-presence dots + a team activity feed |
-| **Game Center** | Memory / Skribbl / Codenames with a persistent leaderboard |
+| | |
+| --- | --- |
+| **Missions** | Drag them between columns, give them to a teammate, add steps and comments, and filter by person, priority or late |
+| **Ideas** | Everyone suggests and votes. The leader ends the vote, and the winner can become a mission. Past votes are kept |
+| **Files** | Upload a newer version and still download every older one |
+| **Games** | Draw and guess from different computers, find pairs, or play a word game. The best scores are saved |
+| **Team** | Join with a code or ask the leader. See who is online and what changed |
 
-**Extras:** ⌘K / Ctrl-K command palette, Web-Audio UI sound FX (with mute), animated
-aurora background, toast notifications, mobile-responsive layouts.
+Press <kbd>Ctrl</kbd> <kbd>K</kbd> to search everything.
 
----
+### Home
 
-## Requirements
+![The home page: open missions, my missions, the current vote, and who is online](docs/home.png)
 
-- PHP **8.1+** (tested on 8.2) with the usual Laravel extensions
-- Composer 2
-- Node **18+** and npm
-- MySQL (or MariaDB) — e.g. via **XAMPP**
+### Quick Draw, on two computers
 
----
+One person draws, and the lines appear on the other screens while they draw.
 
-## Setup
+![The same drawing on two screens. Aina sees the word, Daniel only sees how long it is](docs/draw.png)
 
-```bash
-# 1. Install dependencies
+### Voting
+
+![Three ideas with their votes](docs/ideas.png)
+
+### File versions
+
+![A poster with two versions and a comment](docs/file.png)
+
+### On a phone
+
+![Home, missions, ideas and a game on a phone](docs/phone.png)
+
+## Try it
+
+You need [Docker](https://www.docker.com/products/docker-desktop/).
+
+```
+docker compose up --build
+```
+
+Open http://localhost:8100 and choose **Enter as the leader** or **Enter as a member**. The demo team is made up. To see the live updates, open the leader in one browser and the member in another.
+
+For a real team, set `DEMO` to `"false"` in `docker-compose.yml` first and create an account.
+
+<details>
+<summary>Run it without Docker</summary>
+
+You need PHP 8.4, Composer, Node.js and MySQL 8 with an empty database called `codex`.
+
+```
 composer install
 npm install
-
-# 2. Environment
+npm run build
 cp .env.example .env
 php artisan key:generate
-```
-
-Edit `.env` and set your database + asset path:
-
-```ini
-DB_DATABASE=codex
-DB_USERNAME=root
-DB_PASSWORD=
-
-# This app is served from the PROJECT ROOT (front controller in ./index.php),
-# while compiled assets live in ./public. ASSET_URL points asset()/@vite at the
-# public dir so CSS/JS/fonts resolve. On XAMPP under htdocs/CodeX use:
-ASSET_URL=/CodeX/public
-```
-
-```bash
-# 3. Create the database (name must match DB_DATABASE), then:
-php artisan migrate --seed      # runs migrations + seeds the demo world
-
-# 4. Build the front-end assets
-npm run build                   # or: npm run dev  (live reload while editing)
-```
-
-> **Important:** the CSS/JS is compiled by Vite into `public/build/` (gitignored).
-> After a fresh clone — or any edit to `resources/css/app.css` / `resources/js/*` —
-> run `npm run build` (or `npm run dev`) or the styling won't appear.
-
----
-
-## Running it
-
-**With XAMPP:** start Apache + MySQL and open
-<http://localhost/CodeX/> (adjust the path to your folder name).
-
-**Or with the built-in server:**
-
-```bash
+php artisan migrate --seed
 php artisan serve
 ```
 
-…then open the printed URL (set `ASSET_URL=/public` in `.env` for this mode).
+In a second terminal, start the live updates:
 
----
-
-## Using it
-
-`php artisan migrate --seed` creates a demo crew you can log in with immediately:
-
-| Handle | Passkey | Role |
-|--------|---------|------|
-| `v` | `password` | Leader of *Neon Runners* |
-| `trinity` | `password` | Hacker |
-| `morpheus` | `password` | Strategist |
-| `dozer` | `password` | Enforcer |
-
-1. Open the app and **log in** as `v` / `password` (or **register** a new operative).
-2. New operatives pick a **role** on the Team Assign screen (leaders create a crew; others join one).
-3. Use the top nav — or hit **⌘K / Ctrl-K** — to jump between modules.
-4. Toggle UI sound with the **🔊** button in the nav.
-
-The seeder fills every module with sample data (ideas with votes, missions across the
-board, files, a leaderboard, and an activity feed) so nothing looks empty. Re-run
-`php artisan db:seed --class=DemoSeeder` any time to reset the demo world.
-
----
-
-## Testing
-
-```bash
-php artisan test
+```
+php artisan reverb:start
 ```
 
-Feature tests run against an **in-memory SQLite** database (configured in
-`phpunit.xml`), so they never touch your real `codex` data.
+</details>
 
----
+## How it keeps teams safe
 
-## Project layout
+- **Teams are separate.** Every mission, idea, file, comment and game is looked up inside your own team. Anything else gives "not found", even if you guess its address.
+- **One vote per person.** The database itself refuses a second one, so another browser does not help.
+- **Files are stored privately** under random names, outside the public folder. They are sent as downloads, so an uploaded program never runs.
+- **Leaders decide** who joins, when a vote ends and who leads next. The server checks this, not only the buttons.
+- **Guessing is limited**, for passwords and for invite codes.
+- **The drawing game keeps its secret.** The server only sends the word to the person who draws, and it checks the guesses.
+- **Only its own scripts run.** The pages forbid scripts and styles from anywhere else.
 
-- `resources/css/app.css` — the entire cyberpunk **design system** (tokens + `.cx-*` components)
-- `resources/js/codex.js` — toasts, command palette, sound engine, count-up
-- `resources/views/layouts/codex.blade.php` — the shared master layout every page extends
-- `app/Http/Controllers/` — one controller per module
-- `database/seeders/DemoSeeder.php` — the demo world
+## How the live updates work
 
----
+```mermaid
+flowchart LR
+    A[Aina's browser] -- 1. moves a mission --> S[Laravel]
+    S -- 2. saves --> D[(MySQL)]
+    S -- 3. missions changed --> R[Reverb]
+    R -- 4. missions changed --> B[Daniel's browser]
+    B -- 5. asks for the new board --> S
+```
 
-## License
+The message only says *which part* changed, never what is in it. Each browser then asks for that part itself, so the usual checks decide what it may see. If the live server stops, work is still saved, and pages catch up when it is back.
 
-Coursework / educational project. Laravel itself is MIT-licensed.
+| Folder | What is inside |
+| --- | --- |
+| `app/Http/Controllers` | One class for each area, such as missions, ideas and files |
+| `app/Models` | Teams and their work. `BelongsToTeam` keeps teams apart, and `DrawGame` runs the drawing game |
+| `resources/js` | Live updates, the board and the three games |
+| `resources/views` | The pages |
+| `tests/Feature` | The tests. `PrivacyTest` tries to reach another team's work |
+
+## Tests
+
+```
+vendor/bin/phpunit
+```
+
+They use an empty database in memory, so they never touch your data.
+
+## Credits
+
+Icons by [Lucide](https://lucide.dev). Fonts: Orbitron, Rajdhani and Share Tech Mono.

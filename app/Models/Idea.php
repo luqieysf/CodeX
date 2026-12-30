@@ -2,34 +2,28 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Idea extends Model
 {
-    use HasFactory;
+    use BelongsToTeam;
 
-    protected $fillable = [
-        'user_id',
-        'user_name', // Add this
-        'workspace_id',
-        'title',
-        'description',
-        'votes',
-        'is_winner',
-        'is_tied', // Add this
-        'status',
-    ];
+    protected $fillable = ['team_id', 'round_id', 'user_id', 'title', 'description'];
 
-    protected $casts = [
-        'is_winner' => 'boolean',
-        'is_tied' => 'boolean',
-        'votes' => 'integer',
-    ];
-
-    // Remove user relationship since no auth
-    public function workspace()
+    public function round(): BelongsTo
     {
-        return $this->belongsTo(Workspace::class);
+        return $this->belongsTo(Round::class);
+    }
+
+    public function mission(): BelongsTo
+    {
+        return $this->belongsTo(Mission::class);
+    }
+
+    public function voters(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'idea_votes');
     }
 }

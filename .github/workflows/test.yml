@@ -1,0 +1,28 @@
+name: Tests
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.4", extensions: "pdo_sqlite, pcntl" }
+      - run: composer install --no-interaction --no-progress
+      - run: vendor/bin/pint --test
+      - run: composer audit
+      - run: vendor/bin/phpunit
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach --wait --wait-timeout 180
+      - run: curl -fsS localhost:8100/login | grep "Try it without an account"
+      - if: failure()
+        run: docker compose logs

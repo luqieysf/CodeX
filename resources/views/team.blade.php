@@ -1,63 +1,53 @@
-@extends('layouts.codex')
-
-@section('title', 'CodeX // Team')
-
-@section('content')
-    <header style="margin-bottom:1.5rem">
-        <p class="cx-heading-kicker" style="color:var(--cx-purple)">// CREW ROSTER</p>
-        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
-            <h1 style="font-size:2.2rem">{{ $team->name }}</h1>
-            <span class="cx-badge cx-badge--strategist">{{ $team->tag }}</span>
-            <span class="cx-badge cx-badge--low">{{ $members->count() }} OPERATIVES</span>
-        </div>
-        @if ($team->motto)
-            <p style="color:var(--cx-text-muted);font-style:italic;margin-top:.3rem">“{{ $team->motto }}”</p>
-        @endif
-    </header>
-
-    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:1.5rem;align-items:start">
-        {{-- Roster --}}
-        <section>
-            <h2 style="font-size:1.1rem;color:var(--cx-cyan);margin-bottom:1rem">// OPERATIVES</h2>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem">
-                @foreach ($members as $member)
-                    @php
-                        $role = strtolower($member->role);
-                        $online = $member->isOnline();
-                        $skills = is_array($member->skills) ? $member->skills : [];
-                    @endphp
-                    <article class="cx-panel" style="display:flex;flex-direction:column;gap:.6rem">
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem">
-                            <div style="display:flex;align-items:center;gap:.5rem">
-                                <span title="{{ $online ? 'online' : 'offline' }}"
-                                      style="width:9px;height:9px;border-radius:50%;background:{{ $online ? 'var(--cx-green)' : 'var(--cx-text-muted)' }};box-shadow:{{ $online ? '0 0 8px var(--cx-green)' : 'none' }}"></span>
-                                <span style="font-family:'Orbitron',sans-serif;font-size:1rem">{{ optional($member->user)->cyber_nickname ?? '—' }}</span>
-                            </div>
-                            <span class="cx-badge cx-badge--{{ $role }}">{{ strtoupper($member->role) }}</span>
-                        </div>
-                        @if (optional($member->user)->real_name)
-                            <div style="font-family:'Share Tech Mono',monospace;font-size:.66rem;color:var(--cx-text-muted)">{{ $member->user->real_name }}</div>
-                        @endif
-                        <div style="display:flex;gap:.35rem;flex-wrap:wrap">
-                            @forelse ($skills as $skill)
-                                <span class="cx-chip" style="padding:.2rem .5rem;font-size:.64rem;font-family:'Share Tech Mono',monospace">{{ $skill }}</span>
-                            @empty
-                                <span style="color:var(--cx-text-muted);font-size:.75rem">No skills registered</span>
-                            @endforelse
-                        </div>
-                        <div style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--cx-text-muted);margin-top:auto">
-                            ENLISTED {{ optional($member->joined_at)->format('Y-m-d') ?? '—' }}
-                            @if ($member->last_seen_at) · SEEN {{ $member->last_seen_at->diffForHumans() }} @endif
-                        </div>
-                    </article>
-                @endforeach
+@php $me = auth()->user(); $leads = $me->leads(); @endphp
+<x-layout title="Team">
+    <div><h1 class="flex flex-wrap items-center gap-3">{{ $team->name }} <span class="badge accent-cyan">{{ $team->tag }}</span></h1><p class="text-muted">{{ $team->motto }}</p></div>
+    <div class="grid items-start gap-5 lg:grid-cols-3">
+        <div class="grid gap-5 lg:col-span-2">
+            <div id="requests" data-live="team">
+                @if ($requests->isNotEmpty())
+                    <section class="panel accent-amber"><h2>Waiting to join</h2><div class="grid gap-2">
+                        @foreach ($requests as $request)
+                            <div class="row flex-wrap"><x-avatar :user="$request->user" /><span class="flex-1"><strong>{{ $request->user->name }}</strong><span class="block text-muted">{{ ucfirst($request->user->specialty) }}</span></span>
+                                <form method="POST" action="{{ route('team.answer', $request) }}" class="flex gap-2">@csrf<button class="btn btn-small" name="accept" value="1">Let in</button><button class="btn btn-small btn-quiet" name="accept" value="0">Say no</button></form></div>
+                        @endforeach
+                    </div></section>
+                @endif
             </div>
-        </section>
-
-        {{-- Activity feed --}}
-        <aside class="cx-panel" style="position:sticky;top:5rem">
-            <h2 style="font-size:1.05rem;color:var(--cx-cyan);margin-bottom:1rem">// ACTIVITY FEED</h2>
-            @include('partials.activity-feed', ['activities' => $activities])
-        </aside>
+            <section class="panel">
+                <h2>Members</h2>
+                <div id="members" data-live="team missions" class="grid gap-3 sm:grid-cols-2">
+                    @foreach ($members as $member)
+                        <article class="row items-start">
+                            <x-avatar :user="$member" dot />
+                            <div class="min-w-0 flex-1"><strong class="block truncate">{{ $member->name }}</strong><span class="text-muted">{{ ucfirst($member->specialty) }}, {{ $busy[$member->id] ?? 0 }} open {{ Str::plural('mission', $busy[$member->id] ?? 0) }}</span>
+                                @if ($team->leader_id === $member->id)<span class="badge accent-amber mt-1 w-fit"><x-icon name="crown" size="15" />Leader</span>
+                                @elseif ($leads)
+                                    <div class="mt-2 flex gap-2">
+                                        <form method="POST" action="{{ route('team.leader') }}" data-confirm="Make {{ $member->name }} the leader? You will become a normal member.">@csrf<input type="hidden" name="member" value="{{ $member->id }}"><button class="btn btn-small btn-quiet">Make leader</button></form>
+                                        <form method="POST" action="{{ route('team.remove', $member) }}" data-confirm="Remove {{ $member->name }} from the team? Their missions stay, without an owner.">@csrf @method('DELETE')<button class="btn btn-small btn-danger">Remove</button></form>
+                                    </div>
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+            @if ($leads)
+                <form method="POST" action="{{ route('team') }}" class="panel accent-magenta grid gap-4">@csrf @method('PUT')
+                    <h2>Team details</h2>
+                    <div class="grid gap-4 sm:grid-cols-2"><x-field label="Team name" name="name" :value="$team->name" maxlength="60" required /><x-field label="Motto" name="motto" :value="$team->motto" maxlength="120" /></div>
+                    <button class="btn justify-self-start">Save</button>
+                </form>
+            @endif
+            <form method="POST" action="{{ route('team.leave') }}" data-confirm="{{ $members->count() === 1 ? 'You are the only member. Leaving deletes the team with all its missions and files. Continue?' : 'Leave '.$team->name.'?' }}">@csrf<button class="btn btn-danger">Leave team</button></form>
+        </div>
+        <div class="grid gap-5">
+            <section class="panel accent-green">
+                <h2>Invite people</h2><p class="text-muted">Anyone with this code can join.</p>
+                <p class="my-3 flex items-center gap-2"><strong class="flex-1 rounded border border-line bg-void/70 px-3 py-2 text-center font-mono text-2xl tracking-widest text-green">{{ $team->invite_code }}</strong><button type="button" class="icon-btn" data-copy="{{ $team->invite_code }}" aria-label="Copy the code"><x-icon name="copy" /></button></p>
+                @if ($leads)<form method="POST" action="{{ route('team.code') }}" data-confirm="Make a new code? The old one stops working.">@csrf<button class="btn btn-small btn-quiet"><x-icon name="refresh-cw" size="16" />New code</button></form>@endif
+            </section>
+            <section class="panel accent-violet"><h2>Activity</h2><div id="activity" data-live="*"><x-activity :activities="$activities" /></div></section>
+        </div>
     </div>
-@endsection
+</x-layout>
